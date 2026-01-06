@@ -1,0 +1,97 @@
+// 在活动详情页面中添加二维码功能
+
+// 1. 添加二维码显示区域
+<div id="qrCodeSection" style="display: none; text-align: center; margin: 20px 0;">
+    <h3>活动签到二维码</h3>
+    <img id="qrCodeImage" src="" alt="活动二维码" style="width: 300px; height: 300px; border: 2px solid #ddd; padding: 10px;">
+    <p>请使用手机扫描二维码进行签到</p>
+    <button onclick="downloadQRCode()" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">下载二维码</button>
+    <button onclick="printQRCode()" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">打印二维码</button>
+</div>
+
+// 2. 添加生成二维码按钮
+<button onclick="showQRCode()" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">生成签到二维码</button>
+
+// 3. 添加JavaScript代码
+<script>
+const BASE_URL = 'http://localhost:8083/SmartCommunityServicePlatform';
+let currentActivityId = null;
+
+// 显示二维码
+function showQRCode() {
+    // 从页面获取活动ID，或者从URL参数获取
+    currentActivityId = getActivityId();
+    
+    if (!currentActivityId) {
+        alert('无法获取活动ID');
+        return;
+    }
+    
+    const qrUrl = `${BASE_URL}/api/activities/${currentActivityId}/qrcode`;
+    const qrImage = document.getElementById('qrCodeImage');
+    const qrSection = document.getElementById('qrCodeSection');
+    
+    qrImage.src = qrUrl;
+    qrSection.style.display = 'block';
+    
+    // 滚动到二维码区域
+    qrSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+// 获取活动ID（根据您的页面结构调整）
+function getActivityId() {
+    // 方法1：从URL参数获取
+    const urlParams = new URLSearchParams(window.location.search);
+    const activityIdFromUrl = urlParams.get('id');
+    if (activityIdFromUrl) {
+        return activityIdFromUrl;
+    }
+    
+    // 方法2：从页面元素获取
+    const activityIdElement = document.getElementById('activityId');
+    if (activityIdElement) {
+        return activityIdElement.value || activityIdElement.textContent;
+    }
+    
+    // 方法3：从全局变量获取
+    if (window.activityId) {
+        return window.activityId;
+    }
+    
+    return null;
+}
+
+// 下载二维码
+function downloadQRCode() {
+    const qrImage = document.getElementById('qrCodeImage');
+    const link = document.createElement('a');
+    link.href = qrImage.src;
+    link.download = `activity_${currentActivityId}_qrcode.png`;
+    link.click();
+}
+
+// 打印二维码
+function printQRCode() {
+    const qrImage = document.getElementById('qrCodeImage');
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>活动签到二维码</title>
+            <style>
+                body { text-align: center; padding: 50px; font-family: Arial, sans-serif; }
+                img { width: 300px; height: 300px; border: 2px solid #ddd; padding: 10px; }
+                h2 { color: #333; }
+            </style>
+        </head>
+        <body>
+            <h2>活动签到二维码</h2>
+            <img src="${qrImage.src}">
+            <p>请使用手机扫描二维码进行签到</p>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+</script>

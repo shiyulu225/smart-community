@@ -1,0 +1,253 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>娲诲姩绛惧埌</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <!-- QR Code Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .checkin-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .qrcode-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        #qrcode {
+            margin: 0 auto;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        .checkin-info {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .checkin-log {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .checkin-item {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .checkin-item:last-child {
+            border-bottom: none;
+        }
+        .checkin-time {
+            font-size: 12px;
+            color: #6c757d;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 杩斿洖鎸夐挳 -->
+        <button class="btn btn-secondary btn-back" onclick="window.location.href='activity.html'">
+            <i class="bi bi-arrow-left"></i> 杩斿洖娲诲姩鍒楄〃
+        </button>
+        
+        <!-- 娲诲姩绛惧埌瀹瑰櫒 -->
+        <div class="checkin-container">
+            <h2 class="text-center">娲诲姩绛惧埌</h2>
+            
+            <div id="activityInfo">
+                <!-- 娲诲姩淇℃伅灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+            </div>
+            
+            <div class="qrcode-container">
+                <h5>璇锋壂鎻忎簩缁寸爜杩涜绛惧埌</h5>
+                <div id="qrcode"></div>
+                <p class="text-muted mt-2">浜岀淮鐮佸皢姣忓垎閽熻嚜鍔ㄥ埛鏂?/p>
+            </div>
+            
+            <div class="checkin-info">
+                <h5>鏈€鏂扮鍒拌褰?/h5>
+                <div id="checkinLog" class="checkin-log">
+                    <!-- 绛惧埌璁板綍灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        var activityId = null;
+        var qrCode = null;
+        var refreshInterval = null;
+        
+        // 椤甸潰鍔犺浇瀹屾垚鍚庤幏鍙栨椿鍔ㄤ俊鎭苟鐢熸垚浜岀淮鐮?        $(document).ready(function() {
+            // 浠嶶RL鑾峰彇娲诲姩ID
+            var urlParams = new URLSearchParams(window.location.search);
+            activityId = urlParams.get('id');
+            
+            if (!activityId) {
+                alert('娲诲姩ID涓嶅瓨鍦?);
+                window.location.href = 'activity.html';
+                return;
+            }
+            
+            // 鑾峰彇娲诲姩璇︽儏
+            getActivityDetail();
+            
+            // 鐢熸垚浜岀淮鐮?            generateQRCode();
+            
+            // 姣忓垎閽熷埛鏂颁簩缁寸爜
+            refreshInterval = setInterval(function() {
+                generateQRCode();
+            }, 60000);
+            
+            // 鍔犺浇绛惧埌璁板綍
+            loadCheckinLog();
+            
+            // 姣?0绉掑埛鏂扮鍒拌褰?            setInterval(function() {
+                loadCheckinLog();
+            }, 30000);
+        });
+        
+        // 鑾峰彇娲诲姩璇︽儏
+        function getActivityDetail() {
+            $.ajax({
+                url: 'api/activities/' + activityId,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderActivityDetail(response.data);
+                    } else {
+                        alert('鑾峰彇娲诲姩璇︽儏澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鑾峰彇娲诲姩璇︽儏澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋娲诲姩璇︽儏
+        function renderActivityDetail(activity) {
+            var activityHtml = '<div class="row">' +
+                '<div class="col-md-8">' +
+                '<h4>' + activity.title + '</h4>' +
+                '<p><strong>娲诲姩鏃堕棿:</strong> ' + formatDateTime(activity.startTime) + ' - ' + formatDateTime(activity.endTime) + '</p>' +
+                '<p><strong>娲诲姩鍦扮偣:</strong> ' + activity.location + '</p>' +
+                '</div>' +
+                '<div class="col-md-4">' +
+                '<div class="card text-center">' +
+                '<div class="card-body">' +
+                '<h6 class="card-title">绛惧埌缁熻</h6>' +
+                '<p class="card-text" id="checkinStats">宸茬鍒? 0 / ' + activity.currentParticipants + '</p>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+            
+            $('#activityInfo').html(activityHtml);
+        }
+        
+        // 鐢熸垚浜岀淮鐮?        function generateQRCode() {
+            // 娓呴櫎鏃х殑浜岀淮鐮?            $('#qrcode').empty();
+            
+            // 鐢熸垚绛惧埌閾炬帴
+            var checkinUrl = window.location.origin + '/activity_checkin.html?id=' + activityId + '&timestamp=' + new Date().getTime();
+            
+            // 鐢熸垚鏂扮殑浜岀淮鐮?            QRCode.toCanvas(document.getElementById('qrcode'), checkinUrl, {
+                width: 256,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) {
+                    console.error('鐢熸垚浜岀淮鐮佸け璐? ' + error);
+                    $('#qrcode').html('<p class="text-danger">浜岀淮鐮佺敓鎴愬け璐?/p>');
+                }
+            });
+        }
+        
+        // 鍔犺浇绛惧埌璁板綍
+        function loadCheckinLog() {
+            $.ajax({
+                url: 'api/activities/' + activityId + '/checkin/log',
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderCheckinLog(response.data);
+                        updateCheckinStats(response.data.length);
+                    } else {
+                        console.error('鑾峰彇绛惧埌璁板綍澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('鑾峰彇绛惧埌璁板綍澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋绛惧埌璁板綍
+        function renderCheckinLog(checkins) {
+            var logHtml = '';
+            
+            if (checkins.length === 0) {
+                logHtml = '<p class="text-center text-muted">鏆傛棤绛惧埌璁板綍</p>';
+            } else {
+                // 鍙樉绀烘渶杩?0鏉¤褰?                var recentCheckins = checkins.slice(0, 20);
+                
+                for (var i = 0; i < recentCheckins.length; i++) {
+                    var checkin = recentCheckins[i];
+                    logHtml += '<div class="checkin-item">' +
+                        '<span>' + checkin.userName + '</span>' +
+                        '<span class="checkin-time">' + formatDateTime(checkin.checkinTime) + '</span>' +
+                        '</div>';
+                }
+            }
+            
+            $('#checkinLog').html(logHtml);
+        }
+        
+        // 鏇存柊绛惧埌缁熻
+        function updateCheckinStats(checkinCount) {
+            $.ajax({
+                url: 'api/activities/' + activityId,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        $('#checkinStats').text('宸茬鍒? ' + checkinCount + ' / ' + response.data.currentParticipants);
+                    }
+                }
+            });
+        }
+        
+        // 鏍煎紡鍖栨棩鏈熸椂闂?        function formatDateTime(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN');
+        }
+        
+        // 椤甸潰鍗歌浇鏃舵竻闄ゅ畾鏃跺櫒
+        window.onbeforeunload = function() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        };
+    </script>
+</body>
+</html>
+

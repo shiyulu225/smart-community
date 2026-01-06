@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物业缴费</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: white;
+        }
+        .container {
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .amount-display {
+            font-size: 36px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .form-check-label {
+            font-weight: normal;
+        }
+        .cycle-option {
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .cycle-option:hover {
+            border-color: #007bff;
+            background-color: #f0f8ff;
+        }
+        .cycle-option.active {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        .property-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .property-info-item {
+            margin-bottom: 10px;
+        }
+        .property-info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        /* 澶╂皵淇℃伅鏍峰紡 */
+        .weather-icon i {
+            font-size: 48px;
+            color: #007bff;
+        }
+        .weather-city {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .weather-temp {
+            font-size: 36px;
+            font-weight: bold;
+            color: #dc3545;
+            margin-bottom: 5px;
+        }
+        .weather-condition {
+            font-size: 16px;
+            color: #6c757d;
+        }
+        .weather-details {
+            font-size: 14px;
+        }
+        .weather-detail-item {
+            margin-bottom: 8px;
+        }
+        .weather-detail-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        .weather-tips {
+            background-color: #e8f4f8;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #17a2b8;
+            border-left: 4px solid #17a2b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航菜单 -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">智慧社区服务平台</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair.html">在线报修</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair_list.html">报修记录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="property_fee.html">物业缴费</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">个人中心</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区 -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <!-- 天气信息卡片 -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>今日天气</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="weather-info">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center">
+                                        <div class="weather-icon me-3">
+                                            <i class="bi bi-cloud-sun"></i>
+                                        </div>
+                                        <div>
+                                            <div class="weather-city" id="weatherCity">加载中...</div>
+                                        <div class="weather-temp" id="weatherTemp">--℃</div>
+                                        <div class="weather-condition" id="weatherCondition">加载中...</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="weather-details">
+                                        <div class="weather-detail-item">
+                                            <span class="weather-detail-label">风向：</span>
+                                            <span id="windDirection">--</span>
+                                        </div>
+                                        <div class="weather-detail-item">
+                                            <span class="weather-detail-label">风力：</span>
+                                            <span id="windPower">--</span>
+                                        </div>
+                                        <div class="weather-detail-item">
+                                            <span class="weather-detail-label">湿度：</span>
+                                            <span id="humidity">--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="weather-tips mt-3" id="weatherTips">
+                                <!-- 澶╂皵娓╅Θ鎻愮ず -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 物业缴费卡片 -->
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h4>物业缴费</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- 物业信息 -->
+                        <div class="property-info">
+                            <div class="property-info-item">
+                                <span class="property-info-label">物业名称：</span>
+                                <span id="propertyName">阳光花园小区</span>
+                            </div>
+                            <div class="property-info-item">
+                                <span class="property-info-label">缴费截止日期：</span>
+                                <span id="dueDate">2024-12-31</span>
+                            </div>
+                        </div>
+
+                        <!-- 待缴金额 -->
+                        <div class="text-center mb-4">
+                            <p class="mb-1">您当前的待缴金额</p>
+                            <div class="amount-display">¥<span id="amount">0.00</span></div>
+                        </div>
+
+                        <!-- 缴费周期选择 -->
+                        <div class="mb-4">
+                            <h5>选择缴费周期</h5>
+                            <div class="cycle-option active" data-cycle="monthly">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="cycle" id="cycleMonthly" value="monthly" checked>
+                                    <label class="form-check-label" for="cycleMonthly">
+                                        <strong>月缴</strong> - 每月150元
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="cycle-option" data-cycle="quarterly">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="cycle" id="cycleQuarterly" value="quarterly">
+                                    <label class="form-check-label" for="cycleQuarterly">
+                                        <strong>季缴</strong> - 每季度450元
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="cycle-option" data-cycle="yearly">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="cycle" id="cycleYearly" value="yearly">
+                                    <label class="form-check-label" for="cycleYearly">
+                                        <strong>年缴</strong> - 每年1800元
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" onclick="window.location.href='index.html'">返回首页</button>
+                            <button type="button" class="btn btn-primary" id="payBtn">立即缴费</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="container p-4">
+            <p class="mb-0">© 2024 智慧社区服务平台. 保留所有权利</p>
+        </div>
+    </footer>
+
+    
+    <!-- WebSocket Helper -->
+    <script src="js/websocket-helper.js"></script>
+    <script>
+        // 模拟用户ID（实际应从登录状态获取）
+        var userId = 1;
+        // 当前选中的物业费ID
+        var currentPropertyId = null;
+
+        // 页面加载时获取未缴物业费信息
+        window.onload = function() {
+            fetchUnpaidProperties();
+            
+            // 绑定缴费周期选择事件
+            bindCycleSelectEvents();
+            
+            // 绑定缴费按钮事件
+            document.getElementById('payBtn').addEventListener('click', goToPaymentPage);
+            
+            // 初始化WebSocket连接
+            initWebSocket();
+            
+            // 获取天气数据
+            fetchWeatherData();
+        };
+        
+        // 初始化WebSocket连接
+        function initWebSocket() {
+            WebSocketHelper.init(userId, {
+                onConnect: function() {
+                    console.log('WebSocket连接成功');
+                },
+                onDisconnect: function() {
+                    console.log('WebSocket连接断开');
+                },
+                onMessage: function(message) {
+                    console.log('收到消息:', message);
+                }
+            });
+        }
+
+        // 获取未缴物业费信息
+        function fetchUnpaidProperties() {
+            fetch('/SmartCommunityServicePlatform/api/property-fees')
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.code === 200 && data.data.length > 0) {
+                        // 获取第一条未缴费记录
+                        var property = data.data[0];
+                        currentPropertyId = property.id;
+                        
+                        // 更新页面信息
+                        document.getElementById('amount').textContent = property.amount.toFixed(2);
+                        document.getElementById('propertyName').textContent = property.propertyName;
+                        document.getElementById('dueDate').textContent = property.dueDate;
+                    } else {
+                        alert('当前没有待缴物业费');
+                        window.location.href = 'index.html';
+                    }
+                })
+                .catch(function(error) {
+                    console.error('获取未缴物业费失败', error);
+                    alert('获取未缴物业费失败，请稍后重试');
+                });
+        }
+
+        // 绑定缴费周期选择事件
+        function bindCycleSelectEvents() {
+            var cycleOptions = document.querySelectorAll('.cycle-option');
+            for (var i = 0; i < cycleOptions.length; i++) {
+                cycleOptions[i].addEventListener('click', function() {
+                    // 移除所有选项的active类
+                    for (var j = 0; j < cycleOptions.length; j++) {
+                        cycleOptions[j].classList.remove('active');
+                    }
+                    // 为当前选项添加active类
+                    this.classList.add('active');
+                    // 更新选中的radio按钮
+                    var radio = this.querySelector('.form-check-input');
+                    radio.checked = true;
+                });
+            }
+        }
+
+        // 璺宠浆鍒版ā鎷熸敮浠橀〉闈?        function goToPaymentPage() {
+            // 鑾峰彇閫変腑鐨勭即璐瑰懆鏈?            var selectedCycle = document.querySelector('input[name="cycle"]:checked').value;
+            var amount = document.getElementById('amount').textContent;
+            
+            // 璺宠浆鍒版敮浠橀〉闈紝浼犻€掑弬鏁?            window.location.href = 'payment.html?propertyId=' + currentPropertyId + '&amount=' + amount + '&cycle=' + selectedCycle;
+        }
+        
+        // 鑾峰彇澶╂皵鏁版嵁
+        function fetchWeatherData() {
+            fetch('/SmartCommunityServicePlatform/api/weather/current')
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.code === 200 && data.data) {
+                        var weather = data.data;
+                        updateWeatherDisplay(weather);
+                    } else {
+                        console.error('鑾峰彇澶╂皵鏁版嵁澶辫触:', data.message);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('鑾峰彇澶╂皵鏁版嵁澶辫触:', error);
+                });
+        }
+        
+        // 鏇存柊澶╂皵鏄剧ず
+        function updateWeatherDisplay(weather) {
+            document.getElementById('weatherCity').textContent = "褰撳墠绀惧尯";
+            document.getElementById('weatherTemp').textContent = weather.temperature + '掳C';
+            document.getElementById('weatherCondition').textContent = weather.status;
+            document.getElementById('windDirection').textContent = weather.windDirection;
+            document.getElementById('windPower').textContent = weather.windLevel;
+            document.getElementById('humidity').textContent = weather.humidity + '%';
+            
+            // 鏇存柊娓╅Θ鎻愮ず
+            var tipsElement = document.getElementById('weatherTips');
+            if (weather.tips) {
+                tipsElement.textContent = '娓╅Θ鎻愮ず: ' + weather.tips;
+            } else {
+                tipsElement.textContent = '澶╂皵鏁版嵁宸叉洿鏂?;
+            }
+            
+            // 鏇存柊澶╂皵鍥炬爣
+            updateWeatherIcon(weather.status);
+        }
+        
+        // 鏇存柊澶╂皵鍥炬爣
+        function updateWeatherIcon(weatherCondition) {
+            var iconElement = document.querySelector('.weather-icon i');
+            var condition = weatherCondition.toLowerCase();
+            
+            // 绉婚櫎鎵€鏈塨i-*绫?            iconElement.className = '';
+            
+            // 鏍规嵁澶╂皵鐘跺喌璁剧疆鍥炬爣
+            if (condition.indexOf('鏅?) !== -1) {
+                iconElement.classList.add('bi', 'bi-sun');
+            } else if (condition.indexOf('闃?) !== -1) {
+                iconElement.classList.add('bi', 'bi-cloud');
+            } else if (condition.indexOf('浜?) !== -1) {
+                iconElement.classList.add('bi', 'bi-cloud-sun');
+            } else if (condition.indexOf('闆?) !== -1) {
+                iconElement.classList.add('bi', 'bi-cloud-rain');
+            } else if (condition.indexOf('闆?) !== -1) {
+                iconElement.classList.add('bi', 'bi-snow');
+            } else if (condition.indexOf('闆?) !== -1 || condition.indexOf('闇?) !== -1) {
+                iconElement.classList.add('bi', 'bi-cloud-fog');
+            } else if (condition.indexOf('闆?) !== -1) {
+                iconElement.classList.add('bi', 'bi-cloud-lightning');
+            } else {
+                // 榛樿鍥炬爣
+                iconElement.classList.add('bi', 'bi-cloud-sun');
+            }
+        }
+    </script>
+</body>
+</html>
+

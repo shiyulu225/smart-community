@@ -1,0 +1,1 @@
+mysql -h localhost -u root -psyl200402 < "d:\SmartCommunityServicePlatform\src\main\resources\smart_community_complete.sql"

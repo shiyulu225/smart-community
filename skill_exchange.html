@@ -1,0 +1,347 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技能交换</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .filter-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .skill-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .skill-card:hover {
+            transform: translateY(-5px);
+        }
+        .skill-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        .skill-type {
+            font-size: 14px;
+            font-weight: bold;
+            color: #0d6efd;
+            background-color: #e7f1ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .skill-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            height: 50px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .skill-description {
+            font-size: 14px;
+            color: #6c757d;
+            height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .skill-info {
+            padding: 15px;
+        }
+        .skill-footer {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        .publish-btn {
+            margin-bottom: 20px;
+        }
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">鎶€鑳戒氦鎹?/h1>
+        
+        <!-- 鍙戝竷鎸夐挳 -->
+        <button class="btn btn-primary publish-btn" id="publishBtn" data-bs-toggle="modal" data-bs-target="#publishModal">
+            鍙戝竷鎶€鑳?        </button>
+        
+        <!-- 绛涢€夐潰鏉?-->
+        <div class="filter-panel">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="skillType" class="form-label">鎶€鑳界被鍨?/label>
+                    <select class="form-select" id="skillType">
+                        <option value="">鍏ㄩ儴绫诲瀷</option>
+                        <option value="鏁欒偛杈呭">鏁欒偛杈呭</option>
+                        <option value="鐢熸椿鏈嶅姟">鐢熸椿鏈嶅姟</option>
+                        <option value="鎶€鏈敮鎸?>鎶€鏈敮鎸?/option>
+                        <option value="鑹烘湳鍒涗綔">鑹烘湳鍒涗綔</option>
+                        <option value="杩愬姩鍋ヨ韩">杩愬姩鍋ヨ韩</option>
+                        <option value="鍏朵粬">鍏朵粬</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="keyword" class="form-label">鎼滅储鍏抽敭璇?/label>
+                    <input type="text" class="form-control" id="keyword" placeholder="杈撳叆鎶€鑳藉悕绉版垨鍏抽敭璇?>
+                </div>
+            </div>
+            <div class="row g-3 mt-3">
+                <div class="col-md-12 d-flex justify-content-end">
+                    <button class="btn btn-primary" id="searchBtn">鎼滅储</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 鎶€鑳藉垪琛?-->
+        <div class="row" id="skillsList">
+            <!-- 鎶€鑳藉崱鐗囧皢閫氳繃JavaScript鍔ㄦ€佸姞杞?-->
+        </div>
+        
+        <!-- 鍒嗛〉鎺т欢 -->
+        <div class="pagination-container">
+            <nav aria-label="Page navigation">
+                <ul class="pagination" id="pagination">
+                    <!-- 鍒嗛〉鎸夐挳灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                </ul>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- 鍙戝竷鎶€鑳芥ā鎬佹 -->
+    <div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="publishModalLabel">鍙戝竷鎶€鑳?/h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="publishForm">
+                        <div class="mb-3">
+                            <label for="publishSkillName" class="form-label">鎶€鑳藉悕绉?/label>
+                            <input type="text" class="form-control" id="publishSkillName" placeholder="璇疯緭鍏ユ妧鑳藉悕绉? required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishSkillType" class="form-label">鎶€鑳界被鍨?/label>
+                            <select class="form-select" id="publishSkillType" required>
+                                <option value="">璇烽€夋嫨鎶€鑳界被鍨?/option>
+                                <option value="鏁欒偛杈呭">鏁欒偛杈呭</option>
+                                <option value="鐢熸椿鏈嶅姟">鐢熸椿鏈嶅姟</option>
+                                <option value="鎶€鏈敮鎸?>鎶€鏈敮鎸?/option>
+                                <option value="鑹烘湳鍒涗綔">鑹烘湳鍒涗綔</option>
+                                <option value="杩愬姩鍋ヨ韩">杩愬姩鍋ヨ韩</option>
+                                <option value="鍏朵粬">鍏朵粬</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishSkillDescription" class="form-label">鎶€鑳芥弿杩?/label>
+                            <textarea class="form-control" id="publishSkillDescription" rows="4" placeholder="璇疯缁嗘弿杩版偍鐨勬妧鑳? required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishRequirements" class="form-label">鏈熸湜浜ゆ崲</label>
+                            <textarea class="form-control" id="publishRequirements" rows="2" placeholder="璇疯鏄庢偍鏈熸湜浜ゆ崲鐨勬妧鑳芥垨鏈嶅姟" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishImages" class="form-label">鎶€鑳藉睍绀哄浘鐗?/label>
+                            <input type="text" class="form-control" id="publishImages" placeholder="璇疯緭鍏ュ浘鐗嘦RL锛堝寮犲浘鐗囩敤閫楀彿鍒嗛殧锛屽彲閫夛級">
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishContactInfo" class="form-label">鑱旂郴鏂瑰紡</label>
+                            <input type="text" class="form-control" id="publishContactInfo" placeholder="璇疯緭鍏ヨ仈绯绘柟寮忥紙寰俊銆佺數璇濈瓑锛? required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">鍙栨秷</button>
+                    <button type="button" class="btn btn-primary" id="submitPublish">鍙戝竷</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        var currentPage = 1;
+        var pageSize = 10;
+        
+        // 椤甸潰鍔犺浇瀹屾垚鍚庡姞杞芥妧鑳藉垪琛?        $(document).ready(function() {
+            loadSkills();
+            
+            // 鎼滅储鎸夐挳鐐瑰嚮浜嬩欢
+            $('#searchBtn').click(function() {
+                currentPage = 1;
+                loadSkills();
+            });
+            
+            // 鍙戝竷鎶€鑳芥寜閽偣鍑讳簨浠?            $('#submitPublish').click(function() {
+                publishSkill();
+            });
+        });
+        
+        // 鍔犺浇鎶€鑳藉垪琛?        function loadSkills() {
+            // 鑾峰彇绛涢€夋潯浠?            var skillType = $('#skillType').val();
+            var keyword = $('#keyword').val() || '';
+            
+            var url = 'api/skill-exchanges';
+            var data = {}
+            
+            if (skillType) {
+                url += '/type';
+                data.skillType = skillType;
+            } else {
+                url += '/search';
+                data.keyword = keyword;
+            }
+            
+            // 鍙戦€佽姹傝幏鍙栨妧鑳藉垪琛?            $.ajax({
+                url: url,
+                type: 'GET',
+                data: data,
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderSkills(response.data);
+                    } else {
+                        alert('鍔犺浇鎶€鑳藉垪琛ㄥけ璐? ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍔犺浇鎶€鑳藉垪琛ㄥけ璐? ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋鎶€鑳藉垪琛?        function renderSkills(skills) {
+            $('#skillsList').empty();
+            
+            if (skills.length === 0) {
+                $('#skillsList').html('<div class="col-12 text-center py-5">鏆傛棤鎶€鑳?/div>');
+                return;
+            }
+            
+            skills.forEach(function(skill) {
+                // 瑙ｆ瀽鐘舵€?                var statusText = '';
+                switch(skill.status) {
+                    case 0:
+                        statusText = '鍙氦鎹?;
+                        break;
+                    case 1:
+                        statusText = '浜ゆ崲涓?;
+                        break;
+                    case 2:
+                        statusText = '宸插畬鎴?;
+                        break;
+                    default:
+                        statusText = '鏈煡鐘舵€?;
+                }
+                
+                var skillHtml = '<div class="col-md-4">' +
+                    '<div class="card skill-card" onclick="viewSkill(' + skill.id + ')">' +
+                    '<img src="' + (skill.images ? skill.images.split(',')[0] : 'https://via.placeholder.com/300x200') + '" alt="鎶€鑳藉浘鐗? class="skill-image">' +
+                    '<div class="skill-info">' +
+                    '<div class="skill-type">' + skill.skillType + '</div>' +
+                    '<div class="skill-name">' + skill.skillName + '</div>' +
+                    '<div class="skill-description">' + skill.skillDescription + '</div>' +
+                    '<div class="skill-footer">' +
+                    '<span>鐘舵€? ' + statusText + '</span>' +
+                    '<span>' + formatDate(skill.createTime) + '</span>' +
+                    '</div></div></div></div>';
+                
+                $('#skillsList').append(skillHtml);
+            });
+        }
+        
+        // 鏌ョ湅鎶€鑳借鎯?        function viewSkill(skillId) {
+            window.location.href = 'skill_exchange_detail.html?id=' + skillId;
+        }
+        
+        // 鍙戝竷鎶€鑳?        function publishSkill() {
+            // 楠岃瘉琛ㄥ崟
+            if (!$('#publishForm')[0].checkValidity()) {
+                $('#publishForm')[0].reportValidity();
+                return;
+            }
+            
+            // 鑾峰彇琛ㄥ崟鏁版嵁
+            var skill = {
+                skillName: $('#publishSkillName').val(),
+                skillType: $('#publishSkillType').val(),
+                skillDescription: $('#publishSkillDescription').val(),
+                requirements: $('#publishRequirements').val(),
+                images: $('#publishImages').val() || null,
+                contactInfo: $('#publishContactInfo').val()
+            };
+            
+            // 鍙戦€佽姹傚彂甯冩妧鑳?            $.ajax({
+                url: 'api/skill-exchanges',
+                type: 'POST',
+                data: JSON.stringify(skill),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        alert('鍙戝竷鎴愬姛');
+                        // 鍏抽棴妯℃€佹
+                        $('#publishModal').modal('hide');
+                        // 閲嶇疆琛ㄥ崟
+                        $('#publishForm')[0].reset();
+                        // 閲嶆柊鍔犺浇鎶€鑳藉垪琛?                        loadSkills();
+                    } else {
+                        alert('鍙戝竷澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍙戝竷澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 鏍煎紡鍖栨棩鏈?        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // 妯℃€佹鍏抽棴鏃堕噸缃〃鍗?        $('#publishModal').on('hidden.bs.modal', function() {
+            $('#publishForm')[0].reset();
+        });
+    </script>
+</body>
+</html>
+
+

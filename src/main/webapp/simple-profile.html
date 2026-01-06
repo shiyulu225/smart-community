@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单个人资料</title>
+    <!-- jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; }
+        input { padding: 8px; width: 100%; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>简单个人资料</h1>
+        
+        <div class="form-group">
+            <label for="nickname">昵称</label>
+            <input type="text" id="nickname" placeholder="请输入昵称">
+        </div>
+        
+        <div class="form-group">
+            <label for="phone">手机号</label>
+            <input type="tel" id="phone" placeholder="请输入手机号">
+        </div>
+        
+        <div class="form-group">
+            <button onclick="testLogin()">登录</button>
+            <button onclick="loadUserInfo()">获取用户信息</button>
+            <button onclick="clearStorage()">清除缓存</button>
+        </div>
+        
+        <div id="logs"></div>
+    </div>
+    
+    <script>
+        // 简单日志函数
+        function log(message, type = 'info') {
+            const logs = document.getElementById('logs');
+            const logDiv = document.createElement('div');
+            logDiv.className = type;
+            logDiv.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            logs.appendChild(logDiv);
+            console.log(message);
+        }
+        
+        // 清除localStorage
+        function clearStorage() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            log('已清除localStorage', 'success');
+        }
+        
+        // 测试登录
+        function testLogin() {
+            log('开始登录...');
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ username: 'service001', password: '123456' }),
+                success: function(response) {
+                    log('登录成功！', 'success');
+                    log('响应: ' + JSON.stringify(response));
+                    
+                    if (response.code === 200 && response.data.token) {
+                        localStorage.setItem('token', response.data.token);
+                        log('Token已保存: ' + response.data.token.substring(0, 20) + '...', 'success');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    log('登录失败: ' + error, 'error');
+                    log('状态码: ' + xhr.status, 'error');
+                    log('响应: ' + xhr.responseText, 'error');
+                }
+            });
+        }
+        
+        // 加载用户信息
+        function loadUserInfo() {
+            log('开始获取用户信息...');
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                log('没有找到token，请先登录', 'error');
+                return;
+            }
+            
+            log('使用token: ' + token.substring(0, 20) + '...');
+            
+            // 直接使用jQuery.ajax，不依赖ApiHelper
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/me',
+                type: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(response) {
+                    log('获取用户信息成功！', 'success');
+                    log('完整响应: ' + JSON.stringify(response));
+                    
+                    // 简化的数据解析
+                    let user = null;
+                    if (response.code === 200) {
+                        // 尝试多种可能的嵌套结构
+                        if (response.data && response.data.data && response.data.data.data) {
+                            user = response.data.data.data;
+                            log('使用三层嵌套解析: response.data.data.data', 'success');
+                        } else if (response.data && response.data.data) {
+                            user = response.data.data;
+                            log('使用二层嵌套解析: response.data.data', 'success');
+                        } else if (response.data) {
+                            user = response.data;
+                            log('使用一层嵌套解析: response.data', 'success');
+                        } else {
+                            user = response;
+                            log('使用直接解析: response', 'success');
+                        }
+                        
+                        log('解析后的用户信息: ' + JSON.stringify(user));
+                        
+                        // 填充表单
+                        if (user && user.id) {
+                            $('#nickname').val(user.username || '');
+                            $('#phone').val(user.phone || '');
+                            log('用户信息已填充到表单', 'success');
+                        } else {
+                            log('用户信息解析失败，未找到有效的用户对象', 'error');
+                            alert('获取用户信息失败：用户不存在或格式不正确');
+                        }
+                    } else {
+                        log('API返回错误: ' + response.message, 'error');
+                        alert('获取用户信息失败：' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    log('获取用户信息失败: ' + error, 'error');
+                    log('状态码: ' + xhr.status, 'error');
+                    log('响应头: ' + xhr.getAllResponseHeaders(), 'error');
+                    log('响应内容: ' + xhr.responseText, 'error');
+                    
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        log('解析后的错误响应: ' + JSON.stringify(response), 'error');
+                        alert('获取用户信息失败：' + response.message);
+                    } catch (e) {
+                        alert('获取用户信息失败，请稍后重试');
+                    }
+                }
+            });
+        }
+        
+        // 页面加载时检查localStorage
+        $(document).ready(function() {
+            log('页面加载完成');
+            
+            const token = localStorage.getItem('token');
+            if (token) {
+                log('发现token: ' + token.substring(0, 20) + '...', 'success');
+                // 自动加载用户信息
+                loadUserInfo();
+            } else {
+                log('没有发现token，请点击"登录"按钮', 'warning');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Debug</title>
+    <!-- jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <!-- API Helper -->
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .log { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button { margin: 5px; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Profile页面调试工具</h1>
+    
+    <div id="logs"></div>
+    
+    <button onclick="clearLocalStorage()">清除localStorage</button>
+    <button onclick="testLogin()">测试登录</button>
+    <button onclick="testGetUserInfo()">测试获取用户信息</button>
+    <button onclick="refreshPage()">刷新页面</button>
+    
+    <script>
+        function log(message, type = 'info') {
+            const logs = document.getElementById('logs');
+            const logDiv = document.createElement('div');
+            logDiv.className = `log ${type}`;
+            logDiv.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            logs.appendChild(logDiv);
+            console.log(message);
+        }
+        
+        function clearLocalStorage() {
+            log('清除localStorage...');
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            log('localStorage已清除', 'success');
+        }
+        
+        function testLogin() {
+            log('开始测试登录...');
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ username: 'service001', password: '123456' }),
+                success: function(response) {
+                    log('登录成功！', 'success');
+                    log(`响应数据: ${JSON.stringify(response)}`);
+                    
+                    if (response.code === 200 && response.data.token) {
+                        localStorage.setItem('token', response.data.token);
+                        localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                        log('Token和userInfo已保存到localStorage', 'success');
+                        log(`Token: ${response.data.token.substring(0, 20)}...`);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    log(`登录失败: ${error}`, 'error');
+                    log(`状态码: ${xhr.status}`, 'error');
+                    log(`响应内容: ${xhr.responseText}`, 'error');
+                }
+            });
+        }
+        
+        function testGetUserInfo() {
+            log('开始测试获取用户信息...');
+            
+            // 检查localStorage
+            const token = localStorage.getItem('token');
+            if (!token) {
+                log('localStorage中没有token，请先登录', 'error');
+                return;
+            }
+            
+            log(`使用token: ${token.substring(0, 20)}...`);
+            
+            // 直接使用$.ajax测试
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/me',
+                type: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                success: function(response) {
+                    log('获取用户信息成功！', 'success');
+                    log(`完整响应: ${JSON.stringify(response)}`);
+                    
+                    // 测试数据解析
+                    if (response.code === 200) {
+                        const userData = response.data;
+                        log(`第一层解析 (response.data): ${JSON.stringify(userData)}`);
+                        
+                        const user = userData.data ? (userData.data.data ? userData.data.data : userData.data) : userData;
+                        log(`最终解析的user对象: ${JSON.stringify(user)}`);
+                        
+                        if (user && user.id) {
+                            log('用户信息解析成功！', 'success');
+                            log(`用户ID: ${user.id}, 用户名: ${user.username}`);
+                        } else {
+                            log('用户信息解析失败', 'error');
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    log(`获取用户信息失败: ${error}`, 'error');
+                    log(`状态码: ${xhr.status}`, 'error');
+                    log(`响应内容: ${xhr.responseText}`, 'error');
+                }
+            });
+        }
+        
+        function refreshPage() {
+            location.reload();
+        }
+        
+        // 页面加载时自动检查
+        $(document).ready(function() {
+            log('页面加载完成', 'info');
+            
+            // 检查localStorage
+            log('检查localStorage...');
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+            
+            if (token) {
+                log(`发现token: ${token.substring(0, 20)}...`, 'success');
+            } else {
+                log('没有发现token', 'error');
+            }
+            
+            if (userInfo) {
+                log('发现userInfo', 'success');
+            } else {
+                log('没有发现userInfo', 'error');
+            }
+            
+            // 检查ApiHelper
+            log('检查ApiHelper...');
+            if (typeof ApiHelper !== 'undefined') {
+                log('ApiHelper已加载', 'success');
+                log(`ApiHelper方法: ${Object.keys(ApiHelper).join(', ')}`);
+            } else {
+                log('ApiHelper未加载', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

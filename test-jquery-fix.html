@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>jQuery Fix Test</title>
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+</head>
+<body>
+    <h1>jQuery Fix Test</h1>
+    <div id="test-container"></div>
+    
+    <script>
+        // Test HTML string creation
+        console.log("Testing HTML string creation...");
+        
+        try {
+            // This should not throw querySelector error anymore
+            const div = $('<div class="test-div">Hello World</div>');
+            console.log("✓ Successfully created div with class 'test-div'");
+            
+            // Test append to container
+            $('#test-container').append(div);
+            console.log("✓ Successfully appended div to container");
+            
+            // Test additional jQuery methods
+            div.addClass('additional-class');
+            console.log("✓ Successfully added class 'additional-class'");
+            
+            div.text('Updated text');
+            console.log("✓ Successfully updated text");
+            
+            console.log("\nAll tests passed! The querySelector issue has been fixed.");
+        } catch (error) {
+            console.error("✗ Test failed:", error);
+        }
+    </script>
+</body>
+</html>

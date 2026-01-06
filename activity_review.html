@@ -1,0 +1,538 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>娲诲姩鍥為【</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <!-- Dropzone CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css">
+    <!-- Dropzone JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .review-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .photo-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+        .photo-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .photo-item:hover img {
+            transform: scale(1.05);
+        }
+        .photo-item .photo-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .comment-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .comment-user {
+            font-weight: 500;
+            color: #495057;
+        }
+        .comment-time {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        .comment-content {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        .comment-actions {
+            display: flex;
+            gap: 15px;
+        }
+        .comment-action {
+            font-size: 12px;
+            color: #6c757d;
+            cursor: pointer;
+        }
+        .comment-action:hover {
+            color: #007bff;
+        }
+        .upload-section {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .rating {
+            direction: rtl;
+            unicode-bidi: bidi-override;
+            display: inline-block;
+        }
+        .rating input {
+            display: none;
+        }
+        .rating label {
+            color: #ddd;
+            font-size: 24px;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .rating input:checked ~ label,
+        .rating input:hover ~ label,
+        .rating input:hover + label {
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 杩斿洖鎸夐挳 -->
+        <button class="btn btn-secondary btn-back" onclick="window.location.href='activity.html'">
+            <i class="bi bi-arrow-left"></i> 杩斿洖娲诲姩鍒楄〃
+        </button>
+        
+        <!-- 娲诲姩鍥為【瀹瑰櫒 -->
+        <div class="review-container">
+            <h2 class="text-center">娲诲姩鍥為【</h2>
+            
+            <div id="activityInfo">
+                <!-- 娲诲姩淇℃伅灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+            </div>
+            
+            <!-- 涓婁紶鐓х墖鍜岃瘎浠峰尯鍩?-->
+            <div class="upload-section">
+                <h5>鍒嗕韩鎮ㄧ殑浣撻獙</h5>
+                
+                <!-- 鐓х墖涓婁紶 -->
+                <div class="mb-4">
+                    <h6>涓婁紶娲诲姩鐓х墖</h6>
+                    <form id="photoUploadForm" class="dropzone">
+                        <div class="fallback">
+                            <input name="file" type="file" multiple />
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 鍙戣〃璇勪环 -->
+                <div class="mb-4">
+                    <h6>鍙戣〃璇勪环</h6>
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">璇勫垎</label>
+                        <div class="rating">
+                            <input type="radio" id="star5" name="rating" value="5" />
+                            <label for="star5">&#9733;</label>
+                            <input type="radio" id="star4" name="rating" value="4" />
+                            <label for="star4">&#9733;</label>
+                            <input type="radio" id="star3" name="rating" value="3" />
+                            <label for="star3">&#9733;</label>
+                            <input type="radio" id="star2" name="rating" value="2" />
+                            <label for="star2">&#9733;</label>
+                            <input type="radio" id="star1" name="rating" value="1" />
+                            <label for="star1">&#9733;</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">璇勪环鍐呭</label>
+                        <textarea class="form-control" id="comment" rows="3" placeholder="鍒嗕韩鎮ㄧ殑娲诲姩浣撻獙..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="submitComment()">鍙戣〃璇勪环</button>
+                </div>
+            </div>
+            
+            <!-- 娲诲姩鐓х墖澧?-->
+            <div class="photos-section">
+                <h5>娲诲姩鐓х墖澧?/h5>
+                <div id="photosGrid" class="photos-grid">
+                    <!-- 鐓х墖灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary" id="loadMorePhotos" onclick="loadMorePhotos()">鍔犺浇鏇村鐓х墖</button>
+                </div>
+            </div>
+            
+            <!-- 娲诲姩璇勪环 -->
+            <div class="comments-section mt-5">
+                <h5>娲诲姩璇勪环</h5>
+                <div id="commentsList">
+                    <!-- 璇勪环灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                </div>
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary" id="loadMoreComments" onclick="loadMoreComments()">鍔犺浇鏇村璇勪环</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        var activityId = null;
+        var photosPage = 1;
+        var photosPageSize = 12;
+        var commentsPage = 1;
+        var commentsPageSize = 10;
+        var photosHasMore = true;
+        var commentsHasMore = true;
+        
+        // 椤甸潰鍔犺浇瀹屾垚鍚庤幏鍙栨椿鍔ㄤ俊鎭拰鐓х墖璇勪环
+        $(document).ready(function() {
+            // 浠嶶RL鑾峰彇娲诲姩ID
+            var urlParams = new URLSearchParams(window.location.search);
+            activityId = urlParams.get('id');
+            
+            if (!activityId) {
+                alert('娲诲姩ID涓嶅瓨鍦?);
+                window.location.href = 'activity.html';
+                return;
+            }
+            
+            // 鑾峰彇娲诲姩璇︽儏
+            getActivityDetail();
+            
+            // 鍔犺浇鐓х墖
+            loadPhotos();
+            
+            // 鍔犺浇璇勪环
+            loadComments();
+            
+            // 鍒濆鍖栫収鐗囦笂浼?            initPhotoUpload();
+        });
+        
+        // 鑾峰彇娲诲姩璇︽儏
+        function getActivityDetail() {
+            $.ajax({
+                url: 'api/activities/' + activityId,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderActivityDetail(response.data);
+                    } else {
+                        alert('鑾峰彇娲诲姩璇︽儏澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鑾峰彇娲诲姩璇︽儏澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋娲诲姩璇︽儏
+        function renderActivityDetail(activity) {
+            var activityHtml = '<div class="row">' +
+                '<div class="col-md-8">' +
+                '<h4>' + activity.title + '</h4>' +
+                '<p><strong>娲诲姩鏃堕棿:</strong> ' + formatDateTime(activity.startTime) + ' - ' + formatDateTime(activity.endTime) + '</p>' +
+                '<p><strong>娲诲姩鍦扮偣:</strong> ' + activity.location + '</p>' +
+                '</div>' +
+                '<div class="col-md-4">' +
+                '<div class="card text-center">' +
+                '<div class="card-body">' +
+                '<h6 class="card-title">娲诲姩缁熻</h6>' +
+                '<p class="card-text">鍙備笌浜烘暟: ' + activity.currentParticipants + '</p>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+            
+            $('#activityInfo').html(activityHtml);
+        }
+        
+        // 鍒濆鍖栫収鐗囦笂浼?        function initPhotoUpload() {
+            Dropzone.options.photoUploadForm = {
+                url: 'api/activities/' + activityId + '/photos',
+                paramName: 'file',
+                maxFilesize: 5, // MB
+                acceptedFiles: 'image/*',
+                maxFiles: 5,
+                addRemoveLinks: true,
+                dictDefaultMessage: '鎷栨斁鐓х墖鍒版澶勬垨鐐瑰嚮涓婁紶',
+                dictRemoveFile: '鍒犻櫎',
+                success: function(file, response) {
+                    if (response.code === 200) {
+                        alert('鐓х墖涓婁紶鎴愬姛');
+                        // 閲嶆柊鍔犺浇鐓х墖鍒楄〃
+                        photosPage = 1;
+                        photosHasMore = true;
+                        loadPhotos();
+                    } else {
+                        alert('鐓х墖涓婁紶澶辫触: ' + response.message);
+                    }
+                },
+                error: function(file, errorMessage) {
+                    alert('鐓х墖涓婁紶澶辫触: ' + errorMessage);
+                }
+            };
+        }
+        
+        // 鍔犺浇鐓х墖
+        function loadPhotos() {
+            if (!photosHasMore) {
+                return;
+            }
+            
+            $.ajax({
+                url: 'api/activities/' + activityId + '/photos',
+                type: 'GET',
+                dataType: 'json',
+                data: {
+                    page: photosPage,
+                    pageSize: photosPageSize
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderPhotos(response.data);
+                        photosPage++;
+                        if (response.data.length < photosPageSize) {
+                            photosHasMore = false;
+                            $('#loadMorePhotos').hide();
+                        }
+                    } else {
+                        console.error('鑾峰彇鐓х墖澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('鑾峰彇鐓х墖澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋鐓х墖
+        function renderPhotos(photos) {
+            var photosHtml = '';
+            
+            for (var i = 0; i < photos.length; i++) {
+                var photo = photos[i];
+                photosHtml += '<div class="photo-item">' +
+                    '<img src="' + photo.url + '" alt="娲诲姩鐓х墖" onclick="previewPhoto(\'' + photo.url + '\')">' +
+                    '<div class="photo-actions">' +
+                    '<span><i class="bi bi-heart"></i> ' + photo.likes + '</span>' +
+                    '<span>' + formatDateTime(photo.uploadTime) + '</span>' +
+                    '</div>' +
+                    '</div>';
+            }
+            
+            if (photosPage === 1) {
+                $('#photosGrid').html(photosHtml);
+            } else {
+                $('#photosGrid').append(photosHtml);
+            }
+        }
+        
+        // 棰勮鐓х墖
+        function previewPhoto(photoUrl) {
+            // 鍒涘缓妯℃€佹鏄剧ず澶у浘
+            var modalHtml = '<div class="modal fade" id="photoPreviewModal" tabindex="-1" aria-labelledby="photoPreviewModalLabel" aria-hidden="true">' +
+                '<div class="modal-dialog modal-lg">' +
+                '<div class="modal-content">' +
+                '<div class="modal-body text-center">' +
+                '<img src="' + photoUrl + '" class="img-fluid" alt="娲诲姩鐓х墖">' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+            
+            // 绉婚櫎鏃х殑妯℃€佹
+            $('#photoPreviewModal').remove();
+            // 娣诲姞鏂扮殑妯℃€佹
+            $('body').append(modalHtml);
+            // 鏄剧ず妯℃€佹
+            $('#photoPreviewModal').modal('show');
+        }
+        
+        // 鍔犺浇璇勪环
+        function loadComments() {
+            if (!commentsHasMore) {
+                return;
+            }
+            
+            $.ajax({
+                url: 'api/activities/' + activityId + '/comments',
+                type: 'GET',
+                dataType: 'json',
+                data: {
+                    page: commentsPage,
+                    pageSize: commentsPageSize
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderComments(response.data);
+                        commentsPage++;
+                        if (response.data.length < commentsPageSize) {
+                            commentsHasMore = false;
+                            $('#loadMoreComments').hide();
+                        }
+                    } else {
+                        console.error('鑾峰彇璇勪环澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('鑾峰彇璇勪环澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋璇勪环
+        function renderComments(comments) {
+            var commentsHtml = '';
+            
+            for (var i = 0; i < comments.length; i++) {
+                var comment = comments[i];
+                var starsHtml = getStarsHtml(comment.rating);
+                
+                commentsHtml += '<div class="comment-item">' +
+                    '<div class="comment-header">' +
+                    '<span class="comment-user">' + comment.userName + '</span>' +
+                    '<div>' +
+                    '<span class="rating">' + starsHtml + '</span>' +
+                    '<span class="comment-time">' + formatDateTime(comment.commentTime) + '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="comment-content">' + comment.content + '</div>' +
+                    '<div class="comment-actions">' +
+                    '<span class="comment-action" onclick="likeComment(' + comment.id + ')">' +
+                    '<i class="bi bi-heart"></i> ' + comment.likes + ' 璧? +
+                    '</span>' +
+                    '</div>' +
+                    '</div>';
+            }
+            
+            if (commentsPage === 1) {
+                $('#commentsList').html(commentsHtml);
+            } else {
+                $('#commentsList').append(commentsHtml);
+            }
+        }
+        
+        // 鑾峰彇鏄熸槦HTML
+        function getStarsHtml(rating) {
+            var starsHtml = '';
+            for (var i = 5; i >= 1; i--) {
+                if (i <= rating) {
+                    starsHtml += '<i class="bi bi-star-fill text-warning"></i>';
+                } else {
+                    starsHtml += '<i class="bi bi-star text-secondary"></i>';
+                }
+            }
+            return starsHtml;
+        }
+        
+        // 鍙戣〃璇勪环
+        function submitComment() {
+            var rating = $(":radio[name='rating']:checked").val();
+            var content = $('#comment').val();
+            
+            if (!rating) {
+                alert('璇烽€夋嫨璇勫垎');
+                return;
+            }
+            
+            if (!content) {
+                alert('璇疯緭鍏ヨ瘎浠峰唴瀹?);
+                return;
+            }
+            
+            $.ajax({
+                url: 'api/activities/' + activityId + '/comments',
+                type: 'POST',
+                contentType: 'application/json',
+                dataType: 'json',
+                data: JSON.stringify({
+                    rating: rating,
+                    content: content
+                }),
+                success: function(response) {
+                    if (response.code === 200) {
+                        alert('璇勪环鍙戣〃鎴愬姛');
+                        // 娓呯┖琛ㄥ崟
+                        $('#comment').val('');
+                        $(":radio[name='rating']").prop('checked', false);
+                        // 閲嶆柊鍔犺浇璇勪环鍒楄〃
+                        commentsPage = 1;
+                        commentsHasMore = true;
+                        loadComments();
+                    } else {
+                        alert('璇勪环鍙戣〃澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('璇勪环鍙戣〃澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 鐐硅禐璇勪环
+        function likeComment(commentId) {
+            $.ajax({
+                url: 'api/activities/comments/' + commentId + '/like',
+                type: 'POST',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        // 鏇存柊鐐硅禐鏁?                        var likeElement = $('[onclick="likeComment(' + commentId + ')"]');
+                        var currentLikes = parseInt(likeElement.text().match(/\d+/)[0]);
+                        likeElement.html('<i class="bi bi-heart"></i> ' + (currentLikes + 1) + ' 璧?);
+                    } else {
+                        alert('鐐硅禐澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鐐硅禐澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 鍔犺浇鏇村鐓х墖
+        function loadMorePhotos() {
+            loadPhotos();
+        }
+        
+        // 鍔犺浇鏇村璇勪环
+        function loadMoreComments() {
+            loadComments();
+        }
+        
+        // 鏍煎紡鍖栨棩鏈熸椂闂?        function formatDateTime(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN');
+        }
+    </script>
+</body>
+</html>
+

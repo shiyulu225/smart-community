@@ -1,0 +1,574 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鎶ヤ慨璇︽儏</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <style>
+        .detail-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .detail-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .repair-info {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .info-row {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            display: inline-block;
+            width: 100px;
+        }
+        .info-value {
+            display: inline-block;
+            vertical-align: top;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+        }
+        .status-pending { background-color: #ff9800; }
+        .status-processing { background-color: #2196f3; }
+        .status-completed { background-color: #4caf50; }
+        .status-cancelled { background-color: #f44336; }
+        .image-container {
+            margin-top: 20px;
+        }
+        .repair-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+        }
+        .back-button {
+            margin-top: 20px;
+        }
+        /* 杩涘害鏉℃牱寮?*/
+        .progress-container {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+        .progress-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background-color: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        .progress-step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .step-number {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #777;
+            font-weight: bold;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+        .step-number.active {
+            background-color: #4caf50;
+            color: white;
+        }
+        .step-label {
+            font-size: 14px;
+            color: #777;
+        }
+        .step-label.active {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        /* 璇勪环琛ㄥ崟鏍峰紡 */
+        .evaluation-container {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .evaluation-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .evaluation-form .form-group {
+            margin-bottom: 20px;
+        }
+        .evaluation-form label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        .score-stars {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        .star {
+            font-size: 30px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .star:hover, .star.active {
+            color: #ffcc00;
+        }
+        .content-counter {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .content-counter.error {
+            color: #f44336;
+        }
+        .btn-evaluate {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-evaluate:hover {
+            background-color: #45a049;
+        }
+        .btn-evaluate:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="detail-container">
+            <h2 class="detail-title">鎶ヤ慨璇︽儏</h2>
+            
+            <div id="loading" class="text-center">
+                <div class="spinner-border" role="status">
+                    <span class="sr-only">鍔犺浇涓?..</span>
+                </div>
+                <p>姝ｅ湪鍔犺浇鎶ヤ慨淇℃伅...</p>
+            </div>
+            
+            <!-- 杩涘害鏉?-->
+            <div id="progressContainer" class="progress-container" style="display: none;">
+                <h3 class="progress-title">鎶ヤ慨杩涘害</h3>
+                <div class="progress-steps">
+                    <div class="progress-step">
+                        <div class="step-number" id="stepPending">1</div>
+                        <div class="step-label">寰呭彈鐞?/div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="step-number" id="stepProcessing">2</div>
+                        <div class="step-label">澶勭悊涓?/div>
+                    </div>
+                    <div class="progress-step">
+                        <div class="step-number" id="stepCompleted">3</div>
+                        <div class="step-label">宸插畬鎴?/div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="repairDetail" class="repair-info" style="display: none;">
+                <div class="info-row">
+                    <span class="info-label">鎶ヤ慨鍗曞彿:</span>
+                    <span class="info-value" id="repairId"></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">鎶ヤ慨绫诲瀷:</span>
+                    <span class="info-value" id="repairCategory"></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">鎶ヤ慨鏍囬:</span>
+                    <span class="info-value" id="repairTitle"></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">璇︾粏鍦板潃:</span>
+                    <span class="info-value" id="repairAddress"></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">鎶ヤ慨鎻忚堪:</span>
+                    <span class="info-value" id="repairContent"></span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">鎶ヤ慨鐘舵€?</span>
+                    <span class="info-value">
+                        <span id="repairStatus" class="status-badge"></span>
+                    </span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">鎻愪氦鏃堕棿:</span>
+                    <span class="info-value" id="createTime"></span>
+                </div>
+                
+                <div class="info-row" id="assignedToRow" style="display: none;">
+                    <span class="info-label">澶勭悊浜哄憳:</span>
+                    <span class="info-value" id="assignedTo"></span>
+                </div>
+                
+                <div class="info-row" id="processTimeRow" style="display: none;">
+                    <span class="info-label">澶勭悊鏃堕棿:</span>
+                    <span class="info-value" id="processTime"></span>
+                </div>
+                
+                <div id="imageContainer" class="image-container" style="display: none;">
+                    <span class="info-label">鏁呴殰鍥剧墖:</span>
+                    <div class="info-value" id="repairImages"></div>
+                </div>
+            </div>
+            
+            <!-- 璇勪环琛ㄥ崟 -->
+            <div id="evaluationContainer" class="evaluation-container" style="display: none;">
+                <h3 class="evaluation-title">鏈嶅姟璇勪环</h3>
+                <form id="evaluationForm" class="evaluation-form">
+                    <div class="form-group">
+                        <label for="evaluationScore">璇勪环鍒嗘暟:</label>
+                        <div class="score-stars">
+                            <span class="star" data-score="1">鈽?/span>
+                            <span class="star" data-score="2">鈽?/span>
+                            <span class="star" data-score="3">鈽?/span>
+                            <span class="star" data-score="4">鈽?/span>
+                            <span class="star" data-score="5">鈽?/span>
+                        </div>
+                        <input type="hidden" id="evaluationScore" name="evaluationScore">
+                    </div>
+                    <div class="form-group">
+                        <label for="evaluationContent">璇勪环鍐呭:</label>
+                        <textarea id="evaluationContent" name="evaluationContent" rows="5" class="form-control" placeholder="璇疯緭鍏ユ偍鐨勮瘎浠峰唴瀹癸紙10-500瀛楋級"></textarea>
+                        <div class="content-counter" id="contentCounter">0/500</div>
+                    </div>
+                    <button type="submit" class="btn btn-evaluate">鎻愪氦璇勪环</button>
+                </form>
+            </div>
+            
+            <button type="button" class="btn btn-default back-button" onclick="window.history.back()">杩斿洖</button>
+        </div>
+    </div>
+    
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 鑾峰彇URL涓殑鎶ヤ慨ID
+            function getQueryParam(name) {
+                var urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(name);
+            }
+            
+            var repairId = getQueryParam('id');
+            if (!repairId) {
+                alert('鏃犳晥鐨勬姤淇甀D');
+                window.history.back();
+                return;
+            }
+            
+            // 鑾峰彇JWT token
+            var token = localStorage.getItem('token');
+            if (!token) {
+                alert('璇峰厛鐧诲綍');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // 璋冪敤API鑾峰彇鎶ヤ慨璇︽儏
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/repairs/' + repairId,
+                type: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        // 娓叉煋鎶ヤ慨璇︽儏
+                        renderRepairDetail(response.data);
+                    } else {
+                        alert('鑾峰彇鎶ヤ慨璇︽儏澶辫触: ' + response.message);
+                        window.history.back();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('璇锋眰澶辫触:', error);
+                    alert('缃戠粶閿欒锛岃绋嶅悗閲嶈瘯');
+                    window.history.back();
+                },
+                complete: function() {
+                    $('#loading').hide();
+                }
+            });
+            
+            // 娓叉煋鎶ヤ慨璇︽儏
+            function renderRepairDetail(repair) {
+                $('#repairId').text(repair.id);
+                $('#repairCategory').text(repair.category);
+                $('#repairTitle').text(repair.title);
+                $('#repairAddress').text(repair.address);
+                $('#repairContent').text(repair.content);
+                
+                // 璁剧疆鐘舵€佹樉绀?                var statusElement = $('#repairStatus');
+                var statusText = '';
+                var statusClass = '';
+                
+                switch(repair.status) {
+                    case 0:
+                        statusText = '寰呭彈鐞?;
+                        statusClass = 'status-pending';
+                        break;
+                    case 1:
+                        statusText = '澶勭悊涓?;
+                        statusClass = 'status-processing';
+                        break;
+                    case 2:
+                        statusText = '宸插畬鎴?;
+                        statusClass = 'status-completed';
+                        break;
+                    case 3:
+                        statusText = '宸插彇娑?;
+                        statusClass = 'status-cancelled';
+                        break;
+                    default:
+                        statusText = '鏈煡鐘舵€?;
+                        statusClass = '';
+                }
+                
+                statusElement.text(statusText);
+                statusElement.addClass(statusClass);
+                
+                // 璁剧疆鎻愪氦鏃堕棿
+                $('#createTime').text(formatDateTime(repair.createTime));
+                
+                // 鏄剧ず鍥剧墖锛堝鏋滄湁锛?                if (repair.images) {
+                    var imagePaths = repair.images.split(',');
+                    var imagesContainer = $('#repairImages');
+                    
+                    imagePaths.forEach(function(imagePath) {
+                        var img = $('<img class="repair-image" src="' + imagePath + '">');
+                        imagesContainer.append(img);
+                    });
+                    
+                    $('#imageContainer').show();
+                }
+                
+                // 鏄剧ず璇︽儏
+                $('#repairDetail').show();
+                
+                // 鏄剧ず杩涘害鏉?                renderProgressBar(repair.status);
+                
+                // 鏄剧ず澶勭悊浜哄憳鍜屽鐞嗘椂闂达紙濡傛灉鏈夛級
+                if (repair.assignedTo) {
+                    $('#assignedTo').text(repair.assignedTo);
+                    $('#assignedToRow').show();
+                }
+                
+                if (repair.updateTime) {
+                    $('#processTime').text(formatDateTime(repair.updateTime));
+                    $('#processTimeRow').show();
+                }
+                
+                // 濡傛灉鐘舵€佷负宸插畬鎴愶紝鏄剧ず璇勪环琛ㄥ崟
+                if (repair.status === 2 && !repair.evaluationContent && !repair.evaluationScore) {
+                    $('#evaluationContainer').show();
+                    initEvaluationForm(repair.id);
+                }
+            }
+            
+            // 娓叉煋杩涘害鏉?            function renderProgressBar(status) {
+                $('#progressContainer').show();
+                
+                // 閲嶇疆鎵€鏈夋楠?                $('.step-number').removeClass('active');
+                $('.step-label').removeClass('active');
+                
+                // 鏍规嵁鐘舵€佹縺娲诲搴旂殑姝ラ
+                if (status >= 0) {
+                    $('#stepPending').addClass('active');
+                    $('#stepPending').next('.step-label').addClass('active');
+                }
+                
+                if (status >= 1) {
+                    $('#stepProcessing').addClass('active');
+                    $('#stepProcessing').next('.step-label').addClass('active');
+                }
+                
+                if (status >= 2) {
+                    $('#stepCompleted').addClass('active');
+                    $('#stepCompleted').next('.step-label').addClass('active');
+                }
+            }
+            
+            // 鍒濆鍖栬瘎浠疯〃鍗?            function initEvaluationForm(repairId) {
+                var selectedScore = 0;
+                var maxContentLength = 500;
+                
+                // 鏄熺骇璇勫垎
+                $('.star').on('click', function() {
+                    selectedScore = $(this).data('score');
+                    updateStarSelection(selectedScore);
+                    $('#evaluationScore').val(selectedScore);
+                });
+                
+                $('.star').on('mouseenter', function() {
+                    var hoverScore = $(this).data('score');
+                    updateStarSelection(hoverScore);
+                });
+                
+                $('.star').on('mouseleave', function() {
+                    updateStarSelection(selectedScore);
+                });
+                
+                function updateStarSelection(score) {
+                    $('.star').removeClass('active');
+                    for (var i = 1; i <= score; i++) {
+                        $('.star[data-score="' + i + '"]').addClass('active');
+                    }
+                }
+                
+                // 鍐呭璁℃暟
+                $('#evaluationContent').on('input', function() {
+                    var content = $(this).val();
+                    var length = content.length;
+                    var counter = $('#contentCounter');
+                    
+                    counter.text(length + '/' + maxContentLength);
+                    
+                    if (length > maxContentLength) {
+                        counter.addClass('error');
+                    } else {
+                        counter.removeClass('error');
+                    }
+                });
+                
+                // 琛ㄥ崟鎻愪氦
+                $('#evaluationForm').on('submit', function(e) {
+                    e.preventDefault();
+                    
+                    var content = $('#evaluationContent').val().trim();
+                    var score = $('#evaluationScore').val();
+                    
+                    // 琛ㄥ崟楠岃瘉
+                    if (!score) {
+                        alert('璇烽€夋嫨璇勪环鍒嗘暟');
+                        return;
+                    }
+                    
+                    if (content.length < 10) {
+                        alert('璇勪环鍐呭闀垮害涓嶈兘灏戜簬10瀛?);
+                        return;
+                    }
+                    
+                    if (content.length > 500) {
+                        alert('璇勪环鍐呭闀垮害涓嶈兘瓒呰繃500瀛?);
+                        return;
+                    }
+                    
+                    // 鎻愪氦璇勪环
+                    submitEvaluation(repairId, content, parseInt(score));
+                });
+            }
+            
+            // 鎻愪氦璇勪环
+            function submitEvaluation(repairId, content, score) {
+                var token = localStorage.getItem('token');
+                
+                $.ajax({
+                    url: '/SmartCommunityServicePlatform/api/repairs/' + repairId + '/evaluate',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        evaluationContent: content,
+                        evaluationScore: score
+                    }),
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    success: function(response) {
+                        if (response.code === 200) {
+                            alert('璇勪环鎻愪氦鎴愬姛');
+                            $('#evaluationContainer').hide();
+                        } else {
+                            alert('璇勪环鎻愪氦澶辫触: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('璇锋眰澶辫触:', error);
+                        alert('缃戠粶閿欒锛岃绋嶅悗閲嶈瘯');
+                    }
+                });
+            }
+            
+            // 鏍煎紡鍖栨棩鏈熸椂闂?            function formatDateTime(dateString) {
+                var date = new Date(dateString);
+                var year = date.getFullYear();
+                var month = String(date.getMonth() + 1).padStart(2, '0');
+                var day = String(date.getDate()).padStart(2, '0');
+                var hours = String(date.getHours()).padStart(2, '0');
+                var minutes = String(date.getMinutes()).padStart(2, '0');
+                var seconds = String(date.getSeconds()).padStart(2, '0');
+                
+                return year + '-' + month + '-' + day + ' ' + hours + ':' + minutes + ':' + seconds;
+            }
+        });
+    </script>
+</body>
+</html>
+

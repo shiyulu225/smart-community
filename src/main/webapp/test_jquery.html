@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jQuery Test</title>
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>jQuery Ready方法测试</h1>
+        <div id="test-result" class="alert alert-info"></div>
+        <button id="test-btn" class="btn btn-primary">测试按钮</button>
+    </div>
+
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script>
+        // 测试1：直接使用$(function() {})
+        $(function() {
+            $('#test-result').html('直接调用 $() 成功！');
+        });
+
+        // 测试2：使用$(document).ready()
+        $(document).ready(function() {
+            $('#test-result').append('<br>$(document).ready() 调用成功！');
+        });
+
+        // 测试3：点击事件
+        $('#test-btn').click(function() {
+            $('#test-result').append('<br>按钮点击事件触发成功！');
+        });
+
+        // 测试4：Ajax功能
+        $('#test-result').append('<br>页面加载完成，所有jQuery测试就绪！');
+    </script>
+</body>
+</html>

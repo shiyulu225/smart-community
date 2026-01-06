@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT令牌调试工具</title>
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .debug-container {
+            max-width: 800px;
+            margin: 50px auto;
+        }
+        .debug-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+        .debug-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        .debug-output {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            padding: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .btn {
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .alert {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container debug-container">
+        <h2>JWT令牌调试工具</h2>
+        
+        <div class="alert alert-info">
+            <strong>说明：</strong>此工具用于调试JWT令牌相关问题，帮助定位登录和认证失败的原因。
+        </div>
+        
+        <!-- 本地存储信息 -->
+        <div class="debug-section">
+            <h3>1. 本地存储信息</h3>
+            <button id="checkLocalStorage" class="btn btn-primary">检查本地存储</button>
+            <div class="debug-output" id="localStorageOutput"></div>
+        </div>
+        
+        <!-- 测试令牌格式 -->
+        <div class="debug-section">
+            <h3>2. 令牌格式验证</h3>
+            <button id="validateTokenFormat" class="btn btn-primary">验证令牌格式</button>
+            <div class="debug-output" id="tokenFormatOutput"></div>
+        </div>
+        
+        <!-- 发送测试请求 -->
+        <div class="debug-section">
+            <h3>3. 发送测试请求</h3>
+            <button id="testProtectedRequest" class="btn btn-primary">测试受保护请求</button>
+            <div class="debug-output" id="testRequestOutput"></div>
+        </div>
+        
+        <!-- 清除本地存储 -->
+        <div class="debug-section">
+            <h3>4. 清除认证信息</h3>
+            <button id="clearAuth" class="btn btn-danger">清除本地存储的认证信息</button>
+            <div class="debug-output" id="clearAuthOutput"></div>
+        </div>
+        
+        <!-- 重新登录 -->
+        <div class="debug-section">
+            <h3>5. 重新登录测试</h3>
+            <form id="testLoginForm">
+                <div class="mb-3">
+                    <label for="testUsername" class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="testUsername" value="testadmin">
+                </div>
+                <div class="mb-3">
+                    <label for="testPassword" class="form-label">密码</label>
+                    <input type="password" class="form-control" id="testPassword" value="testadmin123">
+                </div>
+                <button type="submit" class="btn btn-primary">登录测试</button>
+            </form>
+            <div class="debug-output" id="loginTestOutput"></div>
+        </div>
+    </div>
+    
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script>
+        // 检查本地存储
+        $('#checkLocalStorage').click(function() {
+            const output = $('#localStorageOutput');
+            output.empty();
+            
+            output.append('<strong>localStorage内容：</strong><br>');
+            output.append('token: ' + localStorage.getItem('token') + '<br>');
+            output.append('userInfo: ' + localStorage.getItem('userInfo') + '<br>');
+            
+            // 解析用户信息
+            try {
+                const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+                output.append('<br><strong>解析后的用户信息：</strong><br>');
+                output.append(JSON.stringify(userInfo, null, 2) + '<br>');
+            } catch (e) {
+                output.append('<br><strong>用户信息解析失败：</strong>' + e.message + '<br>');
+            }
+        });
+        
+        // 验证令牌格式
+        $('#validateTokenFormat').click(function() {
+            const output = $('#tokenFormatOutput');
+            output.empty();
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                output.append('<strong>错误：</strong>本地存储中没有找到令牌<br>');
+                return;
+            }
+            
+            output.append('<strong>令牌原始值：</strong><br>' + token + '<br>');
+            output.append('<br><strong>令牌长度：</strong>' + token.length + ' 字符<br>');
+            
+            // 检查令牌格式
+            const parts = token.split('.');
+            output.append('<br><strong>令牌部分：</strong><br>');
+            output.append('部分数量：' + parts.length + '<br>');
+            
+            if (parts.length !== 3) {
+                output.append('<span style="color: red;">错误：JWT令牌应该包含3个部分，用点分隔</span><br>');
+            } else {
+                parts.forEach((part, index) => {
+                    output.append('部分 ' + (index + 1) + ' 长度：' + part.length + '<br>');
+                    output.append('部分 ' + (index + 1) + ' 内容：' + part + '<br><br>');
+                });
+                
+                // 尝试解码头和负载
+                try {
+                    const header = JSON.parse(atob(parts[0]));
+                    const payload = JSON.parse(atob(parts[1]));
+                    
+                    output.append('<strong>解码后的头：</strong><br>');
+                    output.append(JSON.stringify(header, null, 2) + '<br><br>');
+                    
+                    output.append('<strong>解码后的负载：</strong><br>');
+                    output.append(JSON.stringify(payload, null, 2) + '<br><br>');
+                    
+                    // 检查过期时间
+                    if (payload.exp) {
+                        const expDate = new Date(payload.exp * 1000);
+                        const now = new Date();
+                        output.append('<strong>过期时间：</strong>' + expDate.toLocaleString() + '<br>');
+                        output.append('<strong>当前时间：</strong>' + now.toLocaleString() + '<br>');
+                        output.append('<strong>是否已过期：</strong>' + (expDate < now ? '是' : '否') + '<br>');
+                    }
+                } catch (e) {
+                    output.append('<span style="color: red;">解码失败：</span>' + e.message + '<br>');
+                }
+            }
+        });
+        
+        // 发送测试请求
+        $('#testProtectedRequest').click(function() {
+            const output = $('#testRequestOutput');
+            output.empty();
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                output.append('<strong>错误：</strong>本地存储中没有找到令牌<br>');
+                return;
+            }
+            
+            output.append('<strong>发送请求到 /api/users/me：</strong><br>');
+            output.append('使用令牌：' + token.substring(0, 20) + '...<br>');
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/me',
+                type: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+                success: function(response) {
+                    output.append('<br><strong>请求成功！</strong><br>');
+                    output.append(JSON.stringify(response, null, 2) + '<br>');
+                },
+                error: function(xhr, status, error) {
+                    output.append('<br><strong>请求失败：</strong><br>');
+                    output.append('状态码：' + xhr.status + '<br>');
+                    output.append('状态：' + status + '<br>');
+                    output.append('错误：' + error + '<br>');
+                    
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        output.append('<br>响应内容：<br>');
+                        output.append(JSON.stringify(response, null, 2) + '<br>');
+                    } catch (e) {
+                        output.append('<br>响应内容：' + xhr.responseText + '<br>');
+                    }
+                }
+            });
+        });
+        
+        // 清除本地存储
+        $('#clearAuth').click(function() {
+            const output = $('#clearAuthOutput');
+            output.empty();
+            
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            
+            output.append('<strong>已清除本地存储中的认证信息</strong><br>');
+        });
+        
+        // 测试登录
+        $('#testLoginForm').submit(function(e) {
+            e.preventDefault();
+            
+            const output = $('#loginTestOutput');
+            output.empty();
+            
+            const username = $('#testUsername').val();
+            const password = $('#testPassword').val();
+            
+            output.append('<strong>开始登录测试：</strong><br>');
+            output.append('用户名：' + username + '<br>');
+            output.append('密码：' + password + '<br>');
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ username: username, password: password }),
+                success: function(response) {
+                    output.append('<br><strong>登录成功！</strong><br>');
+                    output.append('完整响应：<br>' + JSON.stringify(response, null, 2) + '<br>');
+                    
+                    // 检查响应结构
+                    if (response.data && response.data.data) {
+                        const token = response.data.data.token;
+                        const user = response.data.data.user;
+                        
+                        output.append('<br><strong>提取的令牌：</strong><br>' + token + '<br>');
+                        output.append('<br><strong>提取的用户信息：</strong><br>' + JSON.stringify(user, null, 2) + '<br>');
+                        
+                        // 存储到本地
+                        localStorage.setItem('token', token);
+                        localStorage.setItem('userInfo', JSON.stringify(user));
+                        
+                        output.append('<br><strong>已将令牌和用户信息存储到本地</strong><br>');
+                    } else {
+                        output.append('<br><span style="color: red;">错误：响应结构不符合预期</span><br>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    output.append('<br><strong>登录失败：</strong><br>');
+                    output.append('状态码：' + xhr.status + '<br>');
+                    output.append('状态：' + status + '<br>');
+                    output.append('错误：' + error + '<br>');
+                    
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        output.append('<br>响应内容：<br>');
+                        output.append(JSON.stringify(response, null, 2) + '<br>');
+                    } catch (e) {
+                        output.append('<br>响应内容：' + xhr.responseText + '<br>');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

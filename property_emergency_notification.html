@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鐗╀笟绱ф€ラ€氱煡鍙戝竷</title>
+    <!-- 寮曞叆Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.5.0/css/bootstrap.min.css">
+    <!-- 寮曞叆jQuery -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <!-- 寮曞叆Bootstrap JavaScript -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-top: 20px;
+        }
+        .container {
+            max-width: 800px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        #resultMessage {
+            margin-top: 20px;
+            display: none;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 瀵艰埅鏍?-->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">鏅烘収绀惧尯鏈嶅姟骞冲彴</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">棣栭〉</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            绀惧尯鏈嶅姟
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" href="repair_form.html">鏅鸿兘鎶ヤ慨</a>
+                            <a class="dropdown-item" href="property_fee.html">鐗╀笟璐圭即绾?/a>
+                            <a class="dropdown-item" href="parking_management.html">鍋滆溅浣嶇鐞?/a>
+                            <a class="dropdown-item" href="visitor_registration.html">璁垮鐧昏</a>
+                        </div>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            绀惧尯浜掑姩
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" href="neighborhood_circle.html">閭婚噷鍦?/a>
+                            <a class="dropdown-item" href="second_hand.html">浜屾墜甯傚満</a>
+                            <a class="dropdown-item" href="skill_exchange.html">鎶€鑳戒氦鎹?/a>
+                            <a class="dropdown-item" href="lost_and_found.html">澶辩墿鎷涢</a>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="activity.html">娲诲姩缁勭粐</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            鏅鸿兘閫氱煡
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" href="message_center.html">娑堟伅涓績</a>
+                            <a class="dropdown-item active" href="property_emergency_notification.html">绱ф€ラ€氱煡鍙戝竷</a>
+                            <a class="dropdown-item" href="personalized_recommendations.html">涓€у寲鎺ㄨ崘</a>
+                            <a class="dropdown-item" href="weather_reminder.html">澶╂皵鎻愰啋</a>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">涓汉涓績</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">鐧诲綍</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="register.html">娉ㄥ唽</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h1 class="text-center mb-4">鐗╀笟绱ф€ラ€氱煡鍙戝竷</h1>
+        
+        <div id="resultMessage" class="alert" role="alert"></div>
+        
+        <form id="notificationForm">
+            <div class="form-group">
+                <label for="title">閫氱煡鏍囬</label>
+                <input type="text" class="form-control" id="title" name="title" placeholder="璇疯緭鍏ラ€氱煡鏍囬" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="content">閫氱煡鍐呭</label>
+                <textarea class="form-control" id="content" name="content" placeholder="璇疯緭鍏ラ€氱煡鍐呭" required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">鍙戝竷绱ф€ラ€氱煡</button>
+        </form>
+    </div>
+    
+    <script>
+        $(document).ready(function() {
+            $('#notificationForm').submit(function(event) {
+                event.preventDefault();
+                
+                // 鑾峰彇琛ㄥ崟鏁版嵁
+                var title = $('#title').val();
+                var content = $('#content').val();
+                
+                // 鏄剧ず鍔犺浇鐘舵€?                var submitBtn = $(this).find('button[type="submit"]');
+                var originalText = submitBtn.text();
+                submitBtn.text('鍙戝竷涓?..').attr('disabled', true);
+                
+                // 闅愯棌涔嬪墠鐨勭粨鏋滄秷鎭?                $('#resultMessage').hide();
+                
+                // 鍙戦€丄JAX璇锋眰
+                $.ajax({
+                    url: '/SmartCommunityServicePlatform/api/messages/emergency',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ title: title, content: content }),
+                    success: function(response) {
+                        if (response.code === 200) {
+                            // 鏄剧ず鎴愬姛娑堟伅
+                            $('#resultMessage').removeClass('alert-danger').addClass('alert-success');
+                            $('#resultMessage').text('绱ф€ラ€氱煡鍙戝竷鎴愬姛锛佸凡閫氱煡 ' + response.data + ' 浣嶅眳姘?);
+                            $('#resultMessage').show();
+                            
+                            // 娓呯┖琛ㄥ崟
+                            $('#notificationForm')[0].reset();
+                        } else {
+                            // 鏄剧ず閿欒娑堟伅
+                            $('#resultMessage').removeClass('alert-success').addClass('alert-danger');
+                            $('#resultMessage').text('鍙戝竷澶辫触锛? + response.message);
+                            $('#resultMessage').show();
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        // 鏄剧ず缃戠粶閿欒娑堟伅
+                        $('#resultMessage').removeClass('alert-success').addClass('alert-danger');
+                        $('#resultMessage').text('鍙戝竷澶辫触锛氱綉缁滈敊璇紝璇风◢鍚庨噸璇?);
+                        $('#resultMessage').show();
+                    },
+                    complete: function() {
+                        // 鎭㈠鎸夐挳鐘舵€?                        submitBtn.text(originalText).attr('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

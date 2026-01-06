@@ -1,0 +1,511 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>娑堟伅涓績</title>
+    <!-- 寮曞叆Bootstrap CSS -->
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 寮曞叆jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <!-- 寮曞叆Bootstrap JS -->
+    
+</head>
+<body>
+    <!-- 瀵艰埅鏍?-->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">鏅烘収绀惧尯鏈嶅姟骞冲彴</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">棣栭〉</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            绀惧尯鏈嶅姟
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="repair_form.html">鏅鸿兘鎶ヤ慨</a></li>
+                            <li><a class="dropdown-item" href="property_fee.html">鐗╀笟璐圭即绾?/a></li>
+                            <li><a class="dropdown-item" href="parking_management.html">鍋滆溅浣嶇鐞?/a></li>
+                            <li><a class="dropdown-item" href="visitor_registration.html">璁垮鐧昏</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            绀惧尯浜掑姩
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="neighborhood_circle.html">閭婚噷鍦?/a></li>
+                            <li><a class="dropdown-item" href="second_hand.html">浜屾墜甯傚満</a></li>
+                            <li><a class="dropdown-item" href="skill_exchange.html">鎶€鑳戒氦鎹?/a></li>
+                            <li><a class="dropdown-item" href="lost_and_found.html">澶辩墿鎷涢</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="activity.html">娲诲姩缁勭粐</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            鏅鸿兘閫氱煡
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item active" href="message_center.html">娑堟伅涓績</a></li>
+                            <li><a class="dropdown-item" href="property_emergency_notification.html">绱ф€ラ€氱煡鍙戝竷</a></li>
+                            <li><a class="dropdown-item" href="personalized_recommendations.html">涓€у寲鎺ㄨ崘</a></li>
+                            <li><a class="dropdown-item" href="weather_reminder.html">澶╂皵鎻愰啋</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">涓汉涓績</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">鐧诲綍</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="register.html">娉ㄥ唽</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4>娑堟伅涓績</h4>
+                        <div class="badge bg-danger rounded-pill" id="unreadCount">0</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="nav nav-pills mb-4" id="messageTabs" role="tablist">
+                            <button class="nav-link active" id="all-tab" data-bs-toggle="pill" data-bs-target="#all" type="button" role="tab" aria-controls="all" aria-selected="true">鍏ㄩ儴娑堟伅</button>
+                            <button class="nav-link" id="system-tab" data-bs-toggle="pill" data-bs-target="#system" type="button" role="tab" aria-controls="system" aria-selected="false">绯荤粺閫氱煡</button>
+                            <button class="nav-link" id="chat-tab" data-bs-toggle="pill" data-bs-target="#chat" type="button" role="tab" aria-controls="chat" aria-selected="false">绉佷俊</button>
+                            <button class="nav-link" id="unread-tab" data-bs-toggle="pill" data-bs-target="#unread" type="button" role="tab" aria-controls="unread" aria-selected="false">鏈娑堟伅</button>
+                        </div>
+                        <div class="tab-content" id="messageTabsContent">
+                            <div class="tab-pane fade show active" id="all" role="tabpanel" aria-labelledby="all-tab">
+                                <div id="allMessages"></div>
+                            </div>
+                            <div class="tab-pane fade" id="system" role="tabpanel" aria-labelledby="system-tab">
+                                <div id="systemMessages"></div>
+                            </div>
+                            <div class="tab-pane fade" id="chat" role="tabpanel" aria-labelledby="chat-tab">
+                                <div id="chatMessages"></div>
+                            </div>
+                            <div class="tab-pane fade" id="unread" role="tabpanel" aria-labelledby="unread-tab">
+                                <div id="unreadMessages"></div>
+                            </div>
+                        </div>
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center" id="pagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 娑堟伅璇︽儏妯℃€佹 -->
+    <div class="modal fade" id="messageDetailModal" tabindex="-1" aria-labelledby="messageDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="messageDetailModalLabel">娑堟伅璇︽儏</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">鍙戦€佽€?/label>
+                        <p id="detailSenderName" class="form-control-plaintext"></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">鍙戦€佹椂闂?/label>
+                        <p id="detailCreateTime" class="form-control-plaintext"></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">娑堟伅鏍囬</label>
+                        <h5 id="detailTitle" class="form-control-plaintext"></h5>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">娑堟伅鍐呭</label>
+                        <p id="detailContent" class="form-control-plaintext"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">鍏抽棴</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 鏂版秷鎭€氱煡 -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <script>
+        // 鍏ㄥ眬鍙橀噺
+        let currentPage = 1;
+        const pageSize = 10;
+        let currentType = null;
+        let currentStatus = null;
+        let userId = null;
+        let ws = null;
+
+        // 椤甸潰鍔犺浇瀹屾垚鍚庢墽琛?        $(document).ready(function() {
+            // 浠巐ocalStorage鑾峰彇鐢ㄦ埛淇℃伅
+            const userInfo = localStorage.getItem('userInfo');
+            if (userInfo) {
+                const user = JSON.parse(userInfo);
+                userId = user.id;
+            } else {
+                alert('璇峰厛鐧诲綍');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // 鍒濆鍖朩ebSocket杩炴帴
+            initWebSocket();
+
+            // 鍔犺浇娑堟伅鍒楄〃
+            loadMessages();
+
+            // 鍔犺浇鏈娑堟伅鏁伴噺
+            loadUnreadCount();
+
+            // 鏍囩鍒囨崲浜嬩欢
+            $('#messageTabs button').on('click', function() {
+                currentPage = 1;
+                const tabId = $(this).attr('id');
+                
+                if (tabId === 'system-tab') {
+                    currentType = 1;
+                    currentStatus = null;
+                } else if (tabId === 'chat-tab') {
+                    currentType = 3;
+                    currentStatus = null;
+                } else if (tabId === 'unread-tab') {
+                    currentType = null;
+                    currentStatus = 0;
+                } else {
+                    currentType = null;
+                    currentStatus = null;
+                }
+                
+                loadMessages();
+            });
+        });
+
+        // 鍒濆鍖朩ebSocket杩炴帴
+        function initWebSocket() {
+            if (!userId) return;
+
+            // 鏋勫缓WebSocket URL
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}/SmartCommunityServicePlatform/ws/messages/${userId}`;
+
+            try {
+                ws = new WebSocket(wsUrl);
+
+                ws.onopen = function() {
+                    console.log('WebSocket杩炴帴宸插缓绔?);
+                };
+
+                ws.onmessage = function(event) {
+                    console.log('鏀跺埌WebSocket娑堟伅:', event.data);
+                    try {
+                        const message = JSON.parse(event.data);
+                        showNewMessageNotification(message);
+                        loadUnreadCount();
+                        // 濡傛灉褰撳墠鍦ㄦ湭璇绘秷鎭爣绛撅紝鍒锋柊鍒楄〃
+                        if ($('#unread-tab').hasClass('active')) {
+                            loadMessages();
+                        }
+                    } catch (error) {
+                        console.error('瑙ｆ瀽WebSocket娑堟伅澶辫触:', error);
+                    }
+                };
+
+                ws.onclose = function(event) {
+                    console.log('WebSocket杩炴帴宸插叧闂?', event.code, event.reason);
+                    // 3绉掑悗閲嶈繛
+                    setTimeout(initWebSocket, 3000);
+                };
+
+                ws.onerror = function(error) {
+                    console.error('WebSocket閿欒:', error);
+                };
+            } catch (error) {
+                console.error('鍒濆鍖朩ebSocket澶辫触:', error);
+                // 3绉掑悗閲嶈繛
+                setTimeout(initWebSocket, 3000);
+            }
+        }
+
+        // 鏄剧ず鏂版秷鎭€氱煡
+        function showNewMessageNotification(message) {
+            // 鍒涘缓toast閫氱煡
+            const toastId = 'toast-' + message.id;
+            const toastHtml = `
+                <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header">
+                        <strong class="me-auto">鏂版秷鎭?/strong>
+                        <small class="text-muted">鍒氬垰</small>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        <div class="fw-bold">${message.title}</div>
+                        <div>${message.content.substring(0, 50)}${message.content.length > 50 ? '...' : ''}</div>
+                        <div class="text-muted small mt-1">鏉ヨ嚜: ${message.senderName}</div>
+                    </div>
+                </div>
+            `;
+            
+            $('#toastContainer').append(toastHtml);
+            
+            // 鏄剧ずtoast
+            const toastElement = new bootstrap.Toast(document.getElementById(toastId), {
+                autohide: true,
+                delay: 5000
+            });
+            toastElement.show();
+        }
+
+        // 鍔犺浇娑堟伅鍒楄〃
+        function loadMessages() {
+            const url = `/SmartCommunityServicePlatform/api/messages/received`;
+            const params = {
+                pageNum: currentPage,
+                pageSize: pageSize,
+                type: currentType,
+                status: currentStatus
+            };
+
+            // 鑾峰彇token
+            const token = localStorage.getItem('token');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                data: params,
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderMessages(response.data);
+                    } else {
+                        alert('鍔犺浇娑堟伅澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('鍔犺浇娑堟伅澶辫触:', error);
+                    alert('鍔犺浇娑堟伅澶辫触锛岃绋嶅悗閲嶈瘯');
+                }
+            });
+        }
+
+        // 娓叉煋娑堟伅鍒楄〃
+        function renderMessages(messages) {
+            let containerId = 'allMessages';
+            
+            if (currentType === 1) {
+                containerId = 'systemMessages';
+            } else if (currentType === 3) {
+                containerId = 'chatMessages';
+            } else if (currentStatus === 0) {
+                containerId = 'unreadMessages';
+            }
+
+            const container = $(`#${containerId}`);
+            container.empty();
+
+            if (messages.length === 0) {
+                container.html('<div class="text-center py-5 text-muted">鏆傛棤娑堟伅</div>');
+                return;
+            }
+
+            messages.forEach(function(message) {
+                const messageItem = createMessageItem(message);
+                container.append(messageItem);
+            });
+        }
+
+        // 鍒涘缓娑堟伅椤?        function createMessageItem(message) {
+            // 鏍煎紡鍖栨椂闂?            const createTime = new Date(message.createTime).toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // 鏈娑堟伅鏍峰紡
+            const unreadClass = message.status === 0 ? 'bg-light border-start border-4 border-danger' : '';
+            const titleClass = message.status === 0 ? 'text-danger' : 'text-dark';
+            const badge = message.type === 1 ? '<span class="badge bg-primary">绯荤粺閫氱煡</span>' : 
+                          message.type === 3 ? '<span class="badge bg-secondary">绉佷俊</span>' : '';
+            
+            // 閲嶈娑堟伅鏍囪瘑
+            const importantIcon = message.important ? '<i class="bi bi-exclamation-triangle text-warning ms-2"></i>' : '';
+
+            const messageHtml = `
+                <div class="card mb-2 ${unreadClass}" data-message-id="${message.id}">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="card-title ${titleClass}">${message.title}${importantIcon}</h6>
+                                <p class="card-text text-muted small mb-1">
+                                    鏉ヨ嚜: ${message.senderName} | ${createTime}
+                                </p>
+                            </div>
+                            ${badge}
+                        </div>
+                        <p class="card-text mb-2">${message.content.substring(0, 100)}${message.content.length > 100 ? '...' : ''}</p>
+                        <button class="btn btn-sm btn-primary view-message" data-message-id="${message.id}">鏌ョ湅璇︽儏</button>
+                    </div>
+                </div>
+            `;
+
+            // 缁戝畾鐐瑰嚮浜嬩欢
+            const $message = $(messageHtml);
+            $message.find('.view-message').on('click', function() {
+                const messageId = $(this).data('message-id');
+                viewMessageDetail(messageId);
+            });
+
+            return $message;
+        }
+
+        // 鏌ョ湅娑堟伅璇︽儏
+        function viewMessageDetail(messageId) {
+            const url = `/SmartCommunityServicePlatform/api/messages/${messageId}`;
+            const token = localStorage.getItem('token');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        const message = response.data;
+                        showMessageDetail(message);
+                        
+                        // 濡傛灉鏄湭璇绘秷鎭紝鏍囪涓哄凡璇诲苟鏇存柊UI
+                        if (message.status === 0) {
+                            const messageCard = $(`[data-message-id="${message.id}"]`);
+                            if (messageCard.hasClass('bg-light border-start border-4 border-danger')) {
+                                messageCard.removeClass('bg-light border-start border-4 border-danger');
+                                messageCard.find('.card-title').removeClass('text-danger').addClass('text-dark');
+                            }
+                            
+                            // 鏇存柊鏈娑堟伅鏁伴噺
+                            loadUnreadCount();
+                        }
+                    } else {
+                        alert('鑾峰彇娑堟伅璇︽儏澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('鑾峰彇娑堟伅璇︽儏澶辫触:', error);
+                    alert('鑾峰彇娑堟伅璇︽儏澶辫触锛岃绋嶅悗閲嶈瘯');
+                }
+            });
+        }
+
+        // 鏄剧ず娑堟伅璇︽儏妯℃€佹
+        function showMessageDetail(message) {
+            // 鏍煎紡鍖栨椂闂?            const createTime = new Date(message.createTime).toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // 濉厖璇︽儏淇℃伅
+            $('#detailSenderName').text(message.senderName);
+            $('#detailCreateTime').text(createTime);
+            $('#detailTitle').text(message.title);
+            $('#detailContent').text(message.content);
+
+            // 鏄剧ず妯℃€佹
+            const modal = new bootstrap.Modal(document.getElementById('messageDetailModal'));
+            modal.show();
+        }
+
+        // 鍔犺浇鏈娑堟伅鏁伴噺
+        function loadUnreadCount() {
+            const url = `/SmartCommunityServicePlatform/api/messages/unread/count`;
+            const token = localStorage.getItem('token');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        const count = response.data;
+                        $('#unreadCount').text(count);
+                        if (count > 0) {
+                            $('#unreadCount').show();
+                        } else {
+                            $('#unreadCount').hide();
+                        }
+                    } else {
+                        console.error('鑾峰彇鏈娑堟伅鏁伴噺澶辫触:', response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('鑾峰彇鏈娑堟伅鏁伴噺澶辫触:', error);
+                }
+            });
+        }
+
+        // 鏍囪娑堟伅涓哄凡璇?        function markAsRead(messageIds) {
+            const url = `/SmartCommunityServicePlatform/api/messages/read`;
+            const token = localStorage.getItem('token');
+
+            $.ajax({
+                url: url,
+                type: 'PUT',
+                contentType: 'application/json',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                data: JSON.stringify({
+                    messageIds: messageIds
+                }),
+                success: function(response) {
+                    if (response.code === 200) {
+                        // 鏇存柊鏈娑堟伅鏁伴噺
+                        loadUnreadCount();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('鏍囪娑堟伅涓哄凡璇诲け璐?', error);
+                }
+            });
+        }
+
+        // 椤甸潰鍏抽棴鏃跺叧闂璚ebSocket杩炴帴
+        window.onbeforeunload = function() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.close();
+            }
+        };
+    </script>
+</body>
+</html>
+

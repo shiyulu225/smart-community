@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>住户管理 - 物业管理员后台</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        .table-container {
+            margin-top: 20px;
+        }
+        .search-bar {
+            margin-bottom: 20px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mt-5 text-center">住户管理</h1>
+        
+        <!-- 导航菜单 -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-danger mt-3">
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">后台首页</a>
+                    </li>
+                    <li class="nav-item active">
+                        <a class="nav-link" href="residents.html">住户管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="work-orders.html">维修工单处理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="property-fees.html">物业费管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="activities.html">社区活动管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="messages.html">消息管理</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/SmartCommunityServicePlatform/profile.html">个人中心</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- 搜索栏 -->
+        <div class="search-bar">
+            <div class="row">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" placeholder="搜索住户姓名或手机号" id="searchInput">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-danger" onclick="searchResidents()">搜索</button>
+                </div>
+                <div class="col-md-6 text-right">
+                    <button class="btn btn-primary" onclick="addResident()">添加住户</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 住户列表 -->
+        <div class="table-container">
+            <table class="table table-striped table-bordered">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>手机号</th>
+                        <th>楼栋</th>
+                        <th>单元</th>
+                        <th>房间号</th>
+                        <th>入住时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="residentsTableBody">
+                    <!-- 住户数据将通过JavaScript动态加载 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="row justify-content-center">
+            <nav aria-label="Page navigation">
+                <ul class="pagination" id="pagination"></ul>
+            </nav>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量，用于跟踪当前页码
+        let currentPage = 1;
+        
+        $(document).ready(function() {
+            // 页面加载时先检查登录状态
+            if (!ApiHelper.isLoggedIn()) {
+                ApiHelper.checkLogin();
+                return;
+            }
+            // 加载住户列表
+            loadResidents();
+        });
+        
+        // 加载住户列表
+        function loadResidents(page = 1, searchKey = '') {
+            // 更新当前页码
+            currentPage = page;
+            
+            ApiHelper.ajax({
+                url: ApiHelper.getUrl('/users/residents'),
+                type: 'GET',
+                data: {
+                    page: page,
+                    pageSize: 10,
+                    search: searchKey
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        // 注意：API响应数据可能在response.data.data路径下
+                        const data = response.data.data || response.data;
+                        renderResidentsTable(data.residents);
+                        renderPagination(data.total, page);
+                    } else {
+                        alert('加载住户列表失败: ' + response.message);
+                    }
+                },
+                error: function() {
+                    alert('加载住户列表失败，请稍后重试');
+                }
+            });
+        }
+        
+        // 渲染住户表格
+        function renderResidentsTable(residents) {
+            const tableBody = $('#residentsTableBody');
+            tableBody.empty();
+            
+            residents.forEach(resident => {
+                const row = `
+                    <tr>
+                        <td>${resident.id}</td>
+                        <td>${resident.username}</td>
+                        <td>${resident.phone}</td>
+                        <td>${resident.building}</td>
+                        <td>${resident.unit}</td>
+                        <td>${resident.room}</td>
+                        <td>${resident.createTime}</td>
+                        <td>
+                            <span class="badge ${resident.status === 1 ? 'badge-success' : 'badge-warning'}">
+                                ${resident.status === 1 ? '正常' : '待审核'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-info" onclick="viewResident(${resident.id})">查看</button>
+                                <button class="btn btn-sm btn-primary" onclick="editResident(${resident.id})">编辑</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteResident(${resident.id})">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tableBody.append(row);
+            });
+        }
+        
+        // 渲染分页
+        function renderPagination(total, currentPage) {
+            const totalPages = Math.ceil(total / 10);
+            const pagination = $('#pagination');
+            pagination.empty();
+            
+            // 上一页
+            pagination.append(`
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="loadResidents(${currentPage - 1}, $('#searchInput').val())">上一页</a>
+                </li>
+            `);
+            
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                pagination.append(`
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="loadResidents(${i}, $('#searchInput').val())">${i}</a>
+                    </li>
+                `);
+            }
+            
+            // 下一页
+            pagination.append(`
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="loadResidents(${currentPage + 1}, $('#searchInput').val())">下一页</a>
+                </li>
+            `);
+        }
+        
+        // 搜索住户
+        function searchResidents() {
+            const searchKey = $('#searchInput').val();
+            loadResidents(1, searchKey);
+        }
+        
+        // 添加住户
+        function addResident() {
+            // 这里可以添加添加住户的逻辑，比如弹出模态框
+            alert('添加住户功能待实现');
+        }
+        
+        // 查看住户详情
+        function viewResident(id) {
+            alert('查看住户详情功能待实现，住户ID: ' + id);
+        }
+        
+        // 编辑住户
+        function editResident(id) {
+            alert('编辑住户功能待实现，住户ID: ' + id);
+        }
+        
+        // 删除住户
+        function deleteResident(id) {
+            if (confirm('确定要删除该住户吗？')) {
+                // 发送AJAX请求删除住户
+                ApiHelper.ajax({
+                    url: ApiHelper.getUrl('/users/residents/' + id),
+                    type: 'DELETE',
+                    success: function(response) {
+                        if (response.code === 200) {
+                            alert('删除住户成功');
+                            // 重新加载住户列表
+                            loadResidents(currentPage, $('#searchInput').val());
+                        } else {
+                            alert('删除住户失败：' + response.message);
+                        }
+                    },
+                    error: function(xhr) {
+                        alert('删除住户失败：' + (xhr.responseJSON ? xhr.responseJSON.message : '未知错误'));
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

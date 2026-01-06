@@ -1,0 +1,229 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>涓汉璧勬枡淇敼</title>
+    <!-- 寮曞叆Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <style>
+        .container {
+            max-width: 600px;
+            margin-top: 50px;
+        }
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #dee2e6;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">涓汉璧勬枡淇敼</h1>
+        
+        <!-- 涓汉璧勬枡琛ㄥ崟 -->
+        <form id="profileForm" enctype="multipart/form-data">
+            <div class="text-center">
+                <!-- 澶村儚棰勮 -->
+                <img id="avatarPreview" class="avatar-preview" src="" alt="鐢ㄦ埛澶村儚">
+                <div class="form-group">
+                    <label for="avatar" class="form-label">鏇存崲澶村儚</label>
+                    <input type="file" class="form-control" id="avatar" name="avatar" accept="image/jpeg,image/png">
+                    <div id="avatarError" class="error-message"></div>
+                </div>
+            </div>
+            
+            <!-- 鏄电О瀛楁 -->
+            <div class="form-group">
+                <label for="nickname" class="form-label">鏄电О</label>
+                <input type="text" class="form-control" id="nickname" name="nickname" placeholder="璇疯緭鍏ユ樀绉?>
+                <div id="nicknameError" class="error-message"></div>
+            </div>
+            
+            <!-- 鎵嬫満鍙峰瓧娈?-->
+            <div class="form-group">
+                <label for="phone" class="form-label">鎵嬫満鍙?/label>
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="璇疯緭鍏ユ墜鏈哄彿">
+                <div id="phoneError" class="error-message"></div>
+            </div>
+            
+            <!-- 鎿嶄綔鎸夐挳 -->
+            <div class="form-group text-center">
+                <button type="submit" class="btn btn-primary">淇濆瓨淇敼</button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='index.html'">鍙栨秷</button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- 寮曞叆jQuery鍜孊ootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 椤甸潰鍔犺浇鏃惰幏鍙栫敤鎴峰綋鍓嶄俊鎭?        $(document).ready(function() {
+            loadUserInfo();
+        });
+        
+        // 鍔犺浇鐢ㄦ埛褰撳墠淇℃伅
+        function loadUserInfo() {
+            // 浠庡悗绔疉PI鑾峰彇鐢ㄦ埛淇℃伅
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/me',
+                type: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + localStorage.getItem('token')
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        const user = response.data;
+                        
+                        // 濉厖琛ㄥ崟鏁版嵁
+                        $('#nickname').val(user.username);
+                        $('#phone').val(user.phone);
+                        
+                        // 璁剧疆澶村儚棰勮
+                        if (user.avatar) {
+                            $('#avatarPreview').attr('src', '/SmartCommunityServicePlatform/' + user.avatar);
+                        } else {
+                            // 榛樿澶村儚
+                            $('#avatarPreview').attr('src', 'https://via.placeholder.com/150?text=Avatar');
+                        }
+                    }
+                },
+                error: function(xhr) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        alert('鑾峰彇鐢ㄦ埛淇℃伅澶辫触锛? + response.message);
+                    } catch (e) {
+                        alert('鑾峰彇鐢ㄦ埛淇℃伅澶辫触锛岃绋嶅悗閲嶈瘯');
+                    }
+                }
+            });
+        }
+        
+        // 澶村儚鏂囦欢閫夋嫨浜嬩欢
+        $('#avatar').change(function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // 妫€鏌ユ枃浠跺ぇ灏忥紙5MB锛?                if (file.size > 5 * 1024 * 1024) {
+                    $('#avatarError').text('澶村儚澶у皬涓嶈兘瓒呰繃5MB');
+                    return;
+                }
+                
+                // 妫€鏌ユ枃浠剁被鍨?                if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
+                    $('#avatarError').text('澶村儚鏍煎紡涓嶆纭紝鏀寔jpg/png鏍煎紡');
+                    return;
+                }
+                
+                // 棰勮澶村儚
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#avatarPreview').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(file);
+                
+                $('#avatarError').text('');
+            }
+        });
+        
+        // 琛ㄥ崟鎻愪氦浜嬩欢
+        $('#profileForm').submit(function(e) {
+            e.preventDefault();
+            
+            // 楠岃瘉琛ㄥ崟
+            if (!validateForm()) {
+                return;
+            }
+            
+            // 鍒涘缓FormData瀵硅薄
+            const formData = new FormData(this);
+            
+            // 娣诲姞鏄电О鍜屾墜鏈哄彿鍒癋ormData锛堝鏋滄湭閫夋嫨澶村儚锛岄渶瑕佸崟鐙坊鍔狅級
+            formData.append('nickname', $('#nickname').val());
+            formData.append('phone', $('#phone').val());
+            
+            // 鍙戦€丳UT璇锋眰鍒版湇鍔″櫒
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/profile',
+                type: 'PUT',
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: {
+                    'Authorization': 'Bearer ' + localStorage.getItem('token')
+                },
+                success: function(response) {
+                    alert('涓汉璧勬枡鏇存柊鎴愬姛锛?);
+                    // 鍙互閫夋嫨鍒锋柊椤甸潰鎴栨洿鏂版樉绀?                },
+                error: function(xhr) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        alert('鏇存柊澶辫触锛? + response.message);
+                    } catch (e) {
+                        alert('鏇存柊澶辫触锛岃绋嶅悗閲嶈瘯');
+                    }
+                }
+            });
+        });
+        
+        // 琛ㄥ崟楠岃瘉
+        function validateForm() {
+            let isValid = true;
+            
+            // 楠岃瘉鏄电О
+            const nickname = $('#nickname').val().trim();
+            if (nickname === '') {
+                $('#nicknameError').text('鏄电О涓嶈兘涓虹┖');
+                isValid = false;
+            } else if (nickname.length < 2 || nickname.length > 20) {
+                $('#nicknameError').text('鏄电О闀垮害蹇呴』鍦?-20涓瓧绗︿箣闂?);
+                isValid = false;
+            } else {
+                $('#nicknameError').text('');
+            }
+            
+            // 楠岃瘉鎵嬫満鍙?            const phone = $('#phone').val().trim();
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            if (phone === '') {
+                $('#phoneError').text('鎵嬫満鍙蜂笉鑳戒负绌?);
+                isValid = false;
+            } else if (!phoneRegex.test(phone)) {
+                $('#phoneError').text('鎵嬫満鍙锋牸寮忎笉姝ｇ‘锛屽繀椤绘槸11浣嶆暟瀛椾笖浠?寮€澶?);
+                isValid = false;
+            } else {
+                $('#phoneError').text('');
+            }
+            
+            // 楠岃瘉澶村儚锛堝彲閫夛級
+            const avatar = $('#avatar')[0].files[0];
+            if (avatar) {
+                if (avatar.size > 5 * 1024 * 1024) {
+                    $('#avatarError').text('澶村儚澶у皬涓嶈兘瓒呰繃5MB');
+                    isValid = false;
+                } else if (!avatar.type.match('image/jpeg') && !avatar.type.match('image/png')) {
+                    $('#avatarError').text('澶村儚鏍煎紡涓嶆纭紝鏀寔jpg/png鏍煎紡');
+                    isValid = false;
+                } else {
+                    $('#avatarError').text('');
+                }
+            }
+            
+            return isValid;
+        }
+    </script>
+</body>
+</html>

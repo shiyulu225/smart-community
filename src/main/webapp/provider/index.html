@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务商后台 - 智慧社区服务平台</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        .card {
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .service-icon {
+            font-size: 2rem;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mt-5 text-center">智慧社区服务平台 - 服务商后台</h1>
+        
+        <!-- 导航菜单 -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-success mt-3">
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" href="index.html">服务商首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="work-orders.html">维修工单管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="service-profile.html">服务信息管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reviews.html">用户评价管理</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/SmartCommunityServicePlatform/profile.html">个人中心</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- 欢迎信息 -->
+        <div class="jumbotron mt-3">
+            <h2>欢迎使用服务商后台</h2>
+            <p>为您提供完整的服务管理功能，包括维修工单处理、服务信息管理、用户评价查看等。</p>
+        </div>
+        
+        <!-- 快捷管理功能 -->
+        <div class="row mt-5">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">🔧</div>
+                        <h5 class="card-title">维修工单</h5>
+                        <p class="card-text">查看和处理分配的维修工单</p>
+                        <a href="work-orders.html" class="btn btn-success">查看工单</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">📋</div>
+                        <h5 class="card-title">服务管理</h5>
+                        <p class="card-text">管理您的服务信息</p>
+                        <a href="service-profile.html" class="btn btn-success">服务管理</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">⭐</div>
+                        <h5 class="card-title">用户评价</h5>
+                        <p class="card-text">查看用户对您的评价</p>
+                        <a href="reviews.html" class="btn btn-success">查看评价</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">👤</div>
+                        <h5 class="card-title">个人中心</h5>
+                        <p class="card-text">管理个人信息</p>
+                        <a href="/SmartCommunityServicePlatform/profile.html" class="btn btn-success">进入中心</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 系统信息 -->
+        <div class="card mt-5">
+            <div class="card-header bg-success text-white">
+                系统信息
+            </div>
+            <div class="card-body">
+                <p class="card-text">当前时间：<span id="current-time"></span></p>
+                <p class="card-text">登录状态：<span id="login-status" class="text-success">已登录</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 更新当前时间
+        function updateCurrentTime() {
+            var now = new Date();
+            var timeString = now.toLocaleString('zh-CN');
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            // 初始化当前时间
+            updateCurrentTime();
+            // 每秒更新时间
+            setInterval(updateCurrentTime, 1000);
+            
+            // 检查登录状态
+            checkLoginStatus();
+        });
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            var token = localStorage.getItem('token');
+            if (!token) {
+                document.getElementById('login-status').textContent = '未登录';
+                document.getElementById('login-status').className = 'text-danger';
+            }
+        }
+    </script>
+</body>
+</html>

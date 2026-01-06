@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单登录测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 3px; font-family: monospace; white-space: pre-wrap; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+        input { padding: 8px; margin: 5px; }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>简单登录测试</h1>
+        
+        <div class="section">
+            <h2>登录表单</h2>
+            <input type="text" id="username" placeholder="用户名" value="testadmin">
+            <input type="password" id="password" placeholder="密码" value="testadmin123">
+            <button onclick="testLogin()">执行登录</button>
+            <button onclick="clearLocalStorage()">清除localStorage</button>
+        </div>
+        
+        <div class="section">
+            <h2>测试结果</h2>
+            <div id="result" class="result info">点击"执行登录"按钮开始测试...</div>
+        </div>
+        
+        <div class="section">
+            <h2>localStorage内容</h2>
+            <div id="localStorage" class="result info">localStorage为空</div>
+        </div>
+    </div>
+    
+    <script>
+        // 页面加载时检查localStorage
+        $(document).ready(function() {
+            updateLocalStorageDisplay();
+        });
+        
+        // 测试登录
+        function testLogin() {
+            var username = $('#username').val();
+            var password = $('#password').val();
+            var resultDiv = $('#result');
+            
+            resultDiv.text('发送登录请求...');
+            resultDiv.removeClass('success error info');
+            resultDiv.addClass('info');
+            
+            // 发送登录请求
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ username: username, password: password }),
+                success: function(response) {
+                    resultDiv.text('登录响应:\n' + JSON.stringify(response, null, 2));
+                    resultDiv.removeClass('info error');
+                    resultDiv.addClass('success');
+                    
+                    // 保存token到localStorage
+                    if (response.data && response.data.token) {
+                        localStorage.setItem('token', response.data.token);
+                        localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                        updateLocalStorageDisplay();
+                        
+                        // 测试API请求
+                        testApiRequest(response.data.token);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    resultDiv.text('登录错误:\n状态码: ' + xhr.status + '\n状态: ' + status + '\n错误: ' + error);
+                    resultDiv.removeClass('info success');
+                    resultDiv.addClass('error');
+                    
+                    if (xhr.responseText) {
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            resultDiv.append('\n响应内容:\n' + JSON.stringify(response, null, 2));
+                        } catch (e) {
+                            resultDiv.append('\n响应内容:\n' + xhr.responseText);
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 测试API请求
+        function testApiRequest(token) {
+            var resultDiv = $('#result');
+            resultDiv.append('\n\n发送API请求(/api/users/me)...');
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/me',
+                type: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+                success: function(response) {
+                    resultDiv.append('\nAPI响应:\n' + JSON.stringify(response, null, 2));
+                    resultDiv.append('\n\n✅ 测试成功！');
+                },
+                error: function(xhr, status, error) {
+                    resultDiv.append('\nAPI错误:\n状态码: ' + xhr.status + '\n状态: ' + status + '\n错误: ' + error);
+                    if (xhr.responseText) {
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            resultDiv.append('\n响应内容:\n' + JSON.stringify(response, null, 2));
+                        } catch (e) {
+                            resultDiv.append('\n响应内容:\n' + xhr.responseText);
+                        }
+                    }
+                    resultDiv.append('\n\n❌ 测试失败！');
+                }
+            });
+        }
+        
+        // 更新localStorage显示
+        function updateLocalStorageDisplay() {
+            var localStorageDiv = $('#localStorage');
+            var token = localStorage.getItem('token');
+            var userInfo = localStorage.getItem('userInfo');
+            
+            var content = 'localStorage内容:\n';
+            content += 'token: ' + (token ? token.substring(0, 50) + '...' : 'null') + '\n';
+            content += 'userInfo: ' + (userInfo ? JSON.stringify(JSON.parse(userInfo), null, 2) : 'null');
+            
+            localStorageDiv.text(content);
+        }
+        
+        // 清除localStorage
+        function clearLocalStorage() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            updateLocalStorageDisplay();
+            
+            var resultDiv = $('#result');
+            resultDiv.text('已清除localStorage');
+            resultDiv.removeClass('success error');
+            resultDiv.addClass('info');
+        }
+    </script>
+</body>
+</html>

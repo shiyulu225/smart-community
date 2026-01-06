@@ -1,0 +1,307 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鍋滆溅浣嶇鐞?/title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .container {
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .btn-success:hover {
+            background-color: #1e7e34;
+            border-color: #1e7e34;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+        .btn-warning:hover {
+            background-color: #e0a800;
+            border-color: #d39e00;
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .parking-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .parking-info-item {
+            margin-bottom: 10px;
+        }
+        .parking-info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        .parking-spot {
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .parking-spot:hover {
+            border-color: #007bff;
+            background-color: #f0f8ff;
+        }
+        .parking-spot.occupied {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+        }
+        .parking-spot.available {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .parking-spot.reserved {
+            border-color: #ffc107;
+            background-color: #fff3cd;
+        }
+        .spot-status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+        .spot-status.available {
+            background-color: #28a745;
+            color: white;
+        }
+        .spot-status.occupied {
+            background-color: #dc3545;
+            color: white;
+        }
+        .spot-status.reserved {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        .parking-fee {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 瀵艰埅鏍?-->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">鏅烘収绀惧尯鏈嶅姟骞冲彴</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">棣栭〉</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair.html">鍦ㄧ嚎鎶ヤ慨</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair_list.html">鎶ヤ慨璁板綍</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="property_fee.html">鐗╀笟璐圭即绾?/a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="parking_management.html">鍋滆溅浣嶇鐞?/a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="visitor_registration.html">璁垮鐧昏</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">涓汉涓績</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 涓诲唴瀹瑰尯 -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- 鍋滆溅浣嶇鐞嗗崱鐗?-->
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h4>鍋滆溅浣嶇鐞?/h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- 鐢ㄦ埛鍋滆溅浣嶄俊鎭?-->
+                        <div class="parking-info mb-4">
+                            <h5>鎴戠殑鍋滆溅浣?/h5>
+                            <div class="parking-info-item">
+                                <span class="parking-info-label">鍋滆溅浣嶇紪鍙凤細</span>
+                                <span id="mySpotNumber">鏈垎閰?/span>
+                            </div>
+                            <div class="parking-info-item">
+                                <span class="parking-info-label">鍋滆溅浣嶇姸鎬侊細</span>
+                                <span id="mySpotStatus">鏃?/span>
+                            </div>
+                            <div class="parking-info-item">
+                                <span class="parking-info-label">鍒版湡鏃堕棿锛?/span>
+                                <span id="mySpotExpiry">鏃?/span>
+                            </div>
+                            <div class="parking-info-item">
+                                <span class="parking-info-label">褰撳墠璐圭敤锛?/span>
+                                <span id="mySpotFee">楼0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- 鍋滆溅浣嶅垪琛?-->
+                        <div class="mb-4">
+                            <h5>鍙璁㈠仠杞︿綅</h5>
+                            <div id="parkingSpotsList">
+                                <!-- 鍋滆溅浣嶉」灏嗛€氳繃JavaScript鍔ㄦ€佺敓鎴?-->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 椤佃剼 -->
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="container p-4">
+            <p class="mb-0">漏 2024 鏅烘収绀惧尯鏈嶅姟骞冲彴. 淇濈暀鎵€鏈夋潈鍒?</p>
+        </div>
+    </footer>
+
+    
+    <script>
+        // 妯℃嫙鐢ㄦ埛ID锛堝疄闄呭簲浠庣櫥褰曠姸鎬佽幏鍙栵級
+        var userId = 1;
+
+        // 椤甸潰鍔犺浇鏃惰幏鍙栧仠杞︿綅淇℃伅
+        window.onload = function() {
+            fetchUserParkingInfo();
+            fetchAvailableParkingSpots();
+        };
+
+        // 鑾峰彇鐢ㄦ埛鍋滆溅浣嶄俊鎭?        function fetchUserParkingInfo() {
+            // 妯℃嫙API璇锋眰
+            var userParkingInfo = {
+                spotNumber: "A-123",
+                status: "宸插垎閰?,
+                expiry: "2024-12-31",
+                fee: 150.00
+            };
+
+            // 鏇存柊椤甸潰淇℃伅
+            document.getElementById('mySpotNumber').textContent = userParkingInfo.spotNumber;
+            document.getElementById('mySpotStatus').textContent = userParkingInfo.status;
+            document.getElementById('mySpotExpiry').textContent = userParkingInfo.expiry;
+            document.getElementById('mySpotFee').textContent = "楼" + userParkingInfo.fee.toFixed(2);
+        }
+
+        // 鑾峰彇鍙敤鍋滆溅浣嶅垪琛?        function fetchAvailableParkingSpots() {
+            // 妯℃嫙API璇锋眰
+            var parkingSpots = [
+                { id: 1, spotNumber: "A-101", status: "available", fee: 150.00, location: "A鍖?1灞?01鍙? },
+                { id: 2, spotNumber: "A-102", status: "available", fee: 150.00, location: "A鍖?1灞?02鍙? },
+                { id: 3, spotNumber: "B-201", status: "occupied", fee: 180.00, location: "B鍖?2灞?01鍙? },
+                { id: 4, spotNumber: "B-202", status: "available", fee: 180.00, location: "B鍖?2灞?02鍙? },
+                { id: 5, spotNumber: "C-301", status: "reserved", fee: 200.00, location: "C鍖?3灞?01鍙? }
+            ];
+
+            // 娓叉煋鍋滆溅浣嶅垪琛?            renderParkingSpots(parkingSpots);
+        }
+
+        // 娓叉煋鍋滆溅浣嶅垪琛?        function renderParkingSpots(spots) {
+            var spotsList = document.getElementById('parkingSpotsList');
+            spotsList.innerHTML = '';
+
+            spots.forEach(function(spot) {
+                var spotElement = document.createElement('div');
+                spotElement.className = 'parking-spot ' + spot.status;
+                
+                var statusText = '';
+                var statusClass = '';
+                var buttonText = '';
+                var buttonClass = '';
+                var buttonDisabled = false;
+
+                switch(spot.status) {
+                    case 'available':
+                        statusText = '鍙璁?;
+                        statusClass = 'available';
+                        buttonText = '棰勮';
+                        buttonClass = 'btn-success';
+                        break;
+                    case 'occupied':
+                        statusText = '宸插崰鐢?;
+                        statusClass = 'occupied';
+                        buttonText = '宸插崰鐢?;
+                        buttonClass = 'btn-danger';
+                        buttonDisabled = true;
+                        break;
+                    case 'reserved':
+                        statusText = '宸查璁?;
+                        statusClass = 'reserved';
+                        buttonText = '宸查璁?;
+                        buttonClass = 'btn-warning';
+                        buttonDisabled = true;
+                        break;
+                }
+
+                spotElement.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6>${spot.spotNumber}</h6>
+                            <p class="mb-1">${spot.location}</p>
+                            <span class="spot-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="text-end">
+                            <p class="parking-fee mb-2">楼${spot.fee.toFixed(2)}/鏈?/p>
+                            <button type="button" class="btn ${buttonClass} btn-sm" ${buttonDisabled ? 'disabled' : 'onclick="reserveParkingSpot(' + spot.id + ')"'}>
+                                ${buttonText}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                spotsList.appendChild(spotElement);
+            });
+        }
+
+        // 棰勮鍋滆溅浣?        function reserveParkingSpot(spotId) {
+            if (confirm('纭畾瑕侀璁㈣鍋滆溅浣嶅悧锛?)) {
+                // 妯℃嫙API璇锋眰
+                alert('鍋滆溅浣嶉璁㈡垚鍔燂紒');
+                // 閲嶆柊鍔犺浇鍋滆溅浣嶅垪琛?                fetchAvailableParkingSpots();
+            }
+        }
+    </script>
+</body>
+</html>
+

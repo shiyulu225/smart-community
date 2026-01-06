@@ -1,0 +1,69 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# Compiled class files
+*.class
+
+# Test files
+Test*.class
+Test*.java
+Check*.class
+Check*.java
+Generate*.class
+Generate*.java
+Query*.class
+Query*.java
+Insert*.class
+Insert*.java
+Reset*.class
+Reset*.java
+Verify*.class
+Verify*.java
+Create*.class
+Create*.java
+Get*.class
+Get*.java
+Hash*.class
+Hash*.java
+Password*.class
+Password*.java
+Calculate*.class
+Calculate*.java
+Simple*.class
+Simple*.java
+
+# Test data files
+*.txt
+*.sql
+
+# Web server files
+WEB-INF/
+META-INF/

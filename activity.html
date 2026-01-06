@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>社区活动</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap-icons.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="/SmartCommunityServicePlatform/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .activity-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .activity-card:hover {
+            transform: translateY(-5px);
+        }
+        .activity-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .activity-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .activity-meta {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        .activity-body {
+            padding: 20px;
+        }
+        .activity-description {
+            font-size: 14px;
+            color: #495057;
+            margin-bottom: 15px;
+            height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .activity-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #6c757d;
+        }
+        .info-item i {
+            margin-right: 5px;
+        }
+        .activity-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .participants-count {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        .publish-btn {
+            margin-bottom: 20px;
+        }
+        .filter-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">社区活动</h1>
+        
+        <!-- 发布按钮 -->
+        <button class="btn btn-primary publish-btn" id="publishBtn" data-bs-toggle="modal" data-bs-target="#publishModal">
+            发布活动
+        </button>
+        
+        <!-- 筛选面板 -->
+        <div class="filter-panel">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="status" class="form-label">活动状态</label>
+                    <select class="form-select" id="status">
+                        <option value="">全部状态</option>
+                        <option value="1">已发布</option>
+                        <option value="2">已结束</option>
+                        <option value="3">已取消</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 活动列表 -->
+        <div class="row" id="activitiesList">
+            <!-- 活动卡片将通过JavaScript动态加载 -->
+        </div>
+        
+        <!-- 分页控件 -->
+        <div class="pagination-container" style="display: flex; justify-content: center; margin-top: 30px;">
+            <nav aria-label="Page navigation">
+                <ul class="pagination" id="pagination">
+                    <!-- 分页按钮将通过JavaScript动态加载 -->
+                </ul>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- 发布活动模态框 -->
+    <div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="publishModalLabel">发布活动</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="publishForm">
+                        <div class="mb-3">
+                            <label for="publishTitle" class="form-label">活动名称</label>
+                            <input type="text" class="form-control" id="publishTitle" placeholder="请输入活动名称" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishStartDate" class="form-label">开始时间</label>
+                            <div class="d-flex gap-2">
+                                <input type="date" class="form-control" id="publishStartDate" required>
+                                <input type="time" class="form-control" id="publishStartTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishEndDate" class="form-label">结束时间</label>
+                            <div class="d-flex gap-2">
+                                <input type="date" class="form-control" id="publishEndDate" required>
+                                <input type="time" class="form-control" id="publishEndTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishLocation" class="form-label">活动地点</label>
+                            <input type="text" class="form-control" id="publishLocation" placeholder="请输入活动地点" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishDescription" class="form-label">活动描述</label>
+                            <textarea class="form-control" id="publishDescription" rows="4" placeholder="请详细描述活动内容" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishMaxParticipants" class="form-label">报名人数限制</label>
+                            <input type="number" class="form-control" id="publishMaxParticipants" placeholder="请输入报名人数限制" min="1" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="submitPublish">发布</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        var currentPage = 1;
+        var pageSize = 10;
+        
+        // 页面加载完成后加载活动列表
+        $(document).ready(function() {
+            loadActivities();
+            
+            // 筛选按钮点击事件
+            $('#status').change(function() {
+                currentPage = 1;
+                loadActivities();
+            });
+            
+            // 发布活动按钮点击事件
+            $('#submitPublish').click(function() {
+                publishActivity();
+            });
+        });
+        
+        // 加载活动列表
+        function loadActivities() {
+            // 获取筛选条件
+            var status = $('#status').val() || null;
+            
+            // 发送请求获取活动列表
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/activities',
+                type: 'GET',
+                data: {
+                    status: status,
+                    pageNum: currentPage,
+                    pageSize: pageSize
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderActivities(response.data);
+                    } else {
+                        alert('加载活动列表失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('加载活动列表失败: ' + error);
+                }
+            });
+        }
+        
+        // 渲染活动列表
+        function renderActivities(activities) {
+            $('#activitiesList').empty();
+            
+            if (activities.length === 0) {
+                    $('#activitiesList').html('<div class="col-12 text-center py-5">无活动</div>');
+                    return;
+                }
+            
+            activities.forEach(function(activity) {
+                var activityHtml = '<div class="col-md-6">' +
+                    '<div class="card activity-card" onclick="viewActivity(' + activity.id + ')">' +
+                    '<div class="activity-header">' +
+                    '<div class="activity-title">' + activity.title + '</div>' +
+                    '<div class="activity-meta">' +
+                    (activity.creatorType === 1 ? '物业' : '居民') + '发布 · ' + formatDate(activity.createTime) +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="activity-body">' +
+                    '<div class="activity-description">' + activity.description + '</div>' +
+                    '<div class="activity-info">' +
+                    '<div class="info-item">' +
+                    '<i class="bi bi-calendar"></i>' +
+                    '<span>' + formatDateTime(activity.startTime) + ' 至 ' + formatDateTime(activity.endTime) + '</span>' +
+                    '</div>' +
+                    '<div class="info-item">' +
+                    '<i class="bi bi-geo-alt"></i>' +
+                    '<span>' + activity.location + '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="activity-footer">' +
+                    '<div class="participants-count">' +
+                    '<i class="bi bi-people"></i>' +
+                    '已报名 ' + activity.currentParticipants + ' / ' + activity.maxParticipants +
+                    '</div>' +
+                    '<div>' +
+                    '<button class="btn btn-sm btn-outline-primary me-2" onclick="viewActivity(' + activity.id + ')">详情</button>' +
+                    '<button class="btn btn-sm btn-outline-success" onclick="generateQRCode(' + activity.id + ')">二维码</button>' +
+                    '</div>' +
+                    '<span class="badge bg-' + getStatusBadgeClass(activity.status) + '">' +
+                    getStatusText(activity.status) +
+                    '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>';
+                
+                $('#activitiesList').append(activityHtml);
+            });
+        }
+        
+        // 查看活动详情
+        function viewActivity(activityId) {
+            window.location.href = 'activity_detail.html?id=' + activityId;
+        }
+        
+        // 生成活动二维码
+        function generateQRCode(activityId) {
+            window.location.href = 'activity-qrcode-v2.html?id=' + activityId;
+        }
+        
+        // 发布活动
+        function publishActivity() {
+            // 验证表单
+            if (!$('#publishForm')[0].checkValidity()) {
+                $('#publishForm')[0].reportValidity();
+                return;
+            }
+            
+            // 获取表单数据
+            var startDate = $('#publishStartDate').val();
+            var startTime = $('#publishStartTime').val();
+            var endDate = $('#publishEndDate').val();
+            var endTime = $('#publishEndTime').val();
+            
+            var activity = {
+                title: $('#publishTitle').val(),
+                startTime: new Date(startDate + 'T' + startTime).toISOString(),
+                endTime: new Date(endDate + 'T' + endTime).toISOString(),
+                location: $('#publishLocation').val(),
+                description: $('#publishDescription').val(),
+                maxParticipants: parseInt($('#publishMaxParticipants').val())
+            };
+            
+            // 发送请求发布活动
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/activities',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(activity),
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        alert('活动发布成功');
+                        $('#publishModal').modal('hide');
+            $('#publishForm')[0].reset();
+            loadActivities();
+                    } else {
+                        alert('活动发布失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('活动发布失败: ' + error);
+                }
+            });
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN');
+        }
+        
+        // 格式化日期时间
+        function formatDateTime(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN');
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            switch(status) {
+                case 0: return '草稿';
+                case 1: return '已发布';
+                case 2: return '已结束';
+                case 3: return '已取消';
+                default: return '未知状态';
+            }
+        }
+        
+        // 获取状态徽章样式
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 0: return 'secondary';
+                case 1: return 'success';
+                case 2: return 'warning';
+                case 3: return 'danger';
+                default: return 'secondary';
+            }
+        }
+    </script>
+</body>
+</html>
+

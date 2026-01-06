@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试JavaScript加载</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>测试JavaScript加载</h1>
+    
+    <div id="jqueryStatus" class="status">检查jQuery加载...</div>
+    <div id="apiHelperStatus" class="status">检查ApiHelper加载...</div>
+    <div id="formStatus" class="status">检查表单绑定...</div>
+    
+    <form id="testForm">
+        <input type="text" id="testInput" placeholder="测试输入">
+        <button type="submit">测试提交</button>
+    </form>
+    
+    <!-- 加载jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <script>
+        // 测试jQuery是否加载成功
+        if (typeof $ !== 'undefined') {
+            $('#jqueryStatus').html('<span class="success">✅ jQuery加载成功</span>');
+        } else {
+            $('#jqueryStatus').html('<span class="error">❌ jQuery加载失败</span>');
+        }
+    </script>
+    
+    <!-- 加载ApiHelper -->
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    
+    <script>
+        // 测试ApiHelper是否加载成功
+        if (typeof ApiHelper !== 'undefined') {
+            $('#apiHelperStatus').html('<span class="success">✅ ApiHelper加载成功</span>');
+            
+            // 测试ApiHelper的getUrl方法
+            try {
+                var testUrl = ApiHelper.getUrl('/users/login');
+                $('#apiHelperStatus').append('<br>ApiHelper.getUrl() 测试: ' + testUrl);
+            } catch (e) {
+                $('#apiHelperStatus').append('<br><span class="error">❌ ApiHelper.getUrl() 测试失败: ' + e.message + '</span>');
+            }
+        } else {
+            $('#apiHelperStatus').html('<span class="error">❌ ApiHelper加载失败</span>');
+        }
+        
+        // 测试表单提交事件绑定
+        $(document).ready(function() {
+            $('#testForm').submit(function(e) {
+                e.preventDefault();
+                $('#formStatus').html('<span class="success">✅ 表单提交事件绑定成功</span>');
+                alert('表单提交事件被触发！');
+            });
+            
+            $('#formStatus').html('<span class="info">表单提交事件已绑定，点击"测试提交"按钮测试</span>');
+        });
+        
+        // 页面加载完成后的调试信息
+        console.log('jQuery版本:', $.fn.jquery);
+        console.log('ApiHelper对象:', ApiHelper);
+    </script>
+</body>
+</html>

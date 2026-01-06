@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧社区服务平台</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        .card {
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .recommendation-section {
+            margin-top: 30px;
+        }
+        .service-icon {
+            font-size: 2rem;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mt-5 text-center">智慧社区服务平台</h1>
+        
+        <!-- 导航菜单 -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-light mt-3">
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" href="index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="property_fee.html">物业费缴纳</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="activity.html">社区活动</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="neighborhood_circle.html">邻里圈</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="message_center.html">消息中心</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">个人中心</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- 欢迎信息 -->
+        <div class="jumbotron mt-3">
+            <h2>欢迎使用智慧社区服务平台</h2>
+            <p>为您提供便捷的社区服务，包括物业费缴纳、社区活动、邻里交流等功能。</p>
+        </div>
+        
+        <!-- 快捷服务 -->
+        <div class="row mt-5">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">🏠</div>
+                        <h5 class="card-title">物业费缴纳</h5>
+                        <p class="card-text">便捷的物业费在线缴纳服务</p>
+                        <a href="property_fee.html" class="btn btn-primary">立即缴纳</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">🎉</div>
+                        <h5 class="card-title">社区活动</h5>
+                        <p class="card-text">丰富的社区活动等您来参加</p>
+                        <a href="activity.html" class="btn btn-primary">查看活动</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">🔧</div>
+                        <h5 class="card-title">维修服务</h5>
+                        <p class="card-text">专业的社区维修服务</p>
+                        <a href="repair_form.html" class="btn btn-primary">申请维修</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <div class="service-icon">👥</div>
+                        <h5 class="card-title">邻里圈</h5>
+                        <p class="card-text">与邻居交流互动</p>
+                        <a href="neighborhood_circle.html" class="btn btn-primary">进入邻里圈</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 推荐内容区域 -->
+        <div class="recommendation-section">
+            <h3>为您推荐</h3>
+            <div id="recommendation-container" class="row mt-3">
+                <!-- 推荐内容将通过AJAX动态加载 -->
+                <div class="col-12 text-center">
+                    <p>正在加载推荐内容...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        $(document).ready(function() {
+            // 加载推荐内容
+            loadRecommendations();
+        });
+        
+        function loadRecommendations() {
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/recommendations',
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    renderRecommendations(response.data);
+                },
+                error: function(xhr, status, error) {
+                    console.error('加载推荐内容失败:', error);
+                    $('#recommendation-container').html('<div class="col-12 text-center text-danger">加载推荐内容失败</div>');
+                }
+            });
+        }
+        
+        function renderRecommendations(recommendations) {
+            const container = $('#recommendation-container');
+            container.empty();
+            
+            // 确保recommendations是一个数组
+            if (!Array.isArray(recommendations)) {
+                container.html('<div class="col-12 text-center">加载推荐内容失败</div>');
+                return;
+            }
+            
+            if (recommendations.length === 0) {
+                container.html('<div class="col-12 text-center">暂无推荐内容</div>');
+                return;
+            }
+            
+            recommendations.forEach(function(recommendation) {
+                const card = createRecommendationCard(recommendation);
+                container.append(card);
+            });
+        }
+        
+        function createRecommendationCard(recommendation) {
+            const typeLabel = recommendation.type === 1 ? '活动' : '服务';
+            const typeIcon = recommendation.type === 1 ? '🎉' : '🔧';
+            const card = $(document.createElement('div'));
+            card.addClass('col-md-4');
+            
+            card.html(`
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge badge-primary">${typeLabel}</span>
+                            <span>${typeIcon}</span>
+                        </div>
+                        <h5 class="card-title">${recommendation.title}</h5>
+                        <p class="card-text">推荐指数: ${recommendation.score ? recommendation.score.toFixed(1) : '0.0'}</p>
+                        <a href="${recommendation.targetUrl || '#'}" class="btn btn-primary">查看详情</a>
+                    </div>
+                </div>
+            `);
+            
+            return card;
+        }
+    </script>
+</body>
+</html>

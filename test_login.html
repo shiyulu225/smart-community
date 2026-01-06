@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录功能</title>
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+</head>
+<body>
+    <h1>测试登录功能</h1>
+    <div id="result"></div>
+    
+    <script>
+        // 测试登录功能
+        function testLogin() {
+            var resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在测试登录...';
+            
+            var loginData = {
+                username: 'propertyadmin',
+                password: '123456'
+            };
+            
+            console.log('发送登录请求:', loginData);
+            
+            // 直接发送AJAX请求
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(loginData),
+                success: function(response) {
+                    console.log('登录成功:', response);
+                    resultDiv.innerHTML = '<p style="color: green;">登录成功！</p><pre>' + JSON.stringify(response, null, 2) + '</pre>';
+                },
+                error: function(xhr, status, error) {
+                    console.error('登录失败:', error);
+                    console.error('状态码:', xhr.status);
+                    console.error('响应:', xhr.responseText);
+                    resultDiv.innerHTML = '<p style="color: red;">登录失败！</p><p>状态码: ' + xhr.status + '</p><pre>' + xhr.responseText + '</pre>';
+                }
+            });
+        }
+        
+        // 页面加载完成后执行测试
+        window.onload = testLogin;
+    </script>
+</body>
+</html>

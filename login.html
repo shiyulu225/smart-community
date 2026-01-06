@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 智慧社区服务平台</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .password-input-group {
+            position: relative;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <h2 class="text-center mb-4">登录智慧社区服务平台</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="请输入用户名" required>
+                    <div id="usernameError" class="text-danger small"></div>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <div class="password-input-group">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="请输入密码" required>
+                        <span class="password-toggle" id="togglePassword" onclick="togglePasswordVisibility()">显示</span>
+                    </div>
+                    <div id="passwordError" class="text-danger small"></div>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe">
+                    <label class="form-check-label" for="rememberMe">记住我</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">登录</button>
+                <div class="text-center mt-3">
+                    <a href="register.html">没有账号？立即注册</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+
+    <script>
+        function togglePasswordVisibility() {
+            var passwordInput = $('#password');
+            var toggleButton = $('#togglePassword');
+            var type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
+            passwordInput.attr('type', type);
+            toggleButton.text(type === 'password' ? '显示' : '隐藏');
+        }
+
+        $('#loginForm').submit(function(e) {
+            e.preventDefault();
+            
+            // 重置错误信息
+            $('#usernameError').text('');
+            $('#passwordError').text('');
+            
+            // 获取表单数据
+            var formData = {
+                username: $('#username').val().trim(),
+                password: $('#password').val().trim()
+            };
+            
+            // 简单验证
+            if (formData.username === '') {
+                $('#usernameError').text('用户名不能为空');
+                return;
+            }
+            if (formData.password === '') {
+                $('#passwordError').text('密码不能为空');
+                return;
+            }
+            
+            // 发送登录请求
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    if (response.code === 200) {
+                        // 保存token和用户信息
+                        localStorage.setItem('token', response.data.token);
+                        localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                        
+                        // 根据用户角色跳转
+                        var userRole = response.data.user.role;
+                        if (userRole === 1 || userRole === 0) {
+                            window.location.href = 'index.html'; // 居民首页
+                        } else if (userRole === 2) {
+                            window.location.href = 'admin/index.html'; // 物业管理员首页
+                        } else if (userRole === 3) {
+                            window.location.href = 'provider/index.html'; // 服务商首页
+                        }
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('登录失败:', error);
+                    alert('登录失败，请稍后重试');
+                }
+            });
+        });
+
+        // 页面加载时检查是否已有登录信息
+        $(document).ready(function() {
+            var token = localStorage.getItem('token');
+            if (token) {
+                // 简单检查token是否有效
+                $.ajax({
+                    url: '/SmartCommunityServicePlatform/api/users/me',
+                    type: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    success: function(response) {
+                        if (response.code === 200) {
+                            // 用户已登录，根据角色跳转
+                        var userRole = response.data.role;
+                        if (userRole === 1 || userRole === 0) {
+                            window.location.href = 'index.html';
+                        } else if (userRole === 2) {
+                            window.location.href = 'admin/index.html';
+                        } else if (userRole === 3) {
+                            window.location.href = 'provider/index.html';
+                        }
+                        }
+                    },
+                    error: function() {
+                        // token无效，清除本地存储
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('userInfo');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

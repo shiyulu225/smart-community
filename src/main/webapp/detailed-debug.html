@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>详细调试页面</title>
+    <!-- Bootstrap CSS -->
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .container {
+            margin-top: 30px;
+        }
+        .debug-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        .log {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">用户信息获取详细调试</h1>
+        
+        <!-- 调试日志 -->
+        <div class="debug-section">
+            <h2>调试日志</h2>
+            <div id="debugLog"></div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="debug-section">
+            <h2>测试操作</h2>
+            <button id="testLocalStorage" class="btn btn-primary">检查LocalStorage</button>
+            <button id="testApiHelper" class="btn btn-primary">检查ApiHelper</button>
+            <button id="testNetwork" class="btn btn-primary">检查网络连接</button>
+            <button id="testLogin" class="btn btn-primary">测试登录</button>
+            <button id="testGetUserInfo" class="btn btn-primary">测试获取用户信息</button>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <!-- API Helper -->
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+
+    <script>
+        // 日志函数
+        function log(message, type) {
+            var logDiv = document.getElementById('debugLog');
+            var logEntry = document.createElement('div');
+            logEntry.className = 'log ' + (type || '');
+            logEntry.innerHTML = '<strong>' + new Date().toLocaleTimeString() + '</strong>: ' + message;
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        // 检查LocalStorage
+        function testLocalStorage() {
+            log('=== 开始检查LocalStorage ===');
+            
+            var token = localStorage.getItem('token');
+            var userInfo = localStorage.getItem('userInfo');
+            
+            log('token存在: ' + (token ? '是' : '否'), token ? 'success' : 'error');
+            if (token) {
+                log('token内容: ' + token.substring(0, 20) + '...');
+            }
+            
+            log('userInfo存在: ' + (userInfo ? '是' : '否'), userInfo ? 'success' : 'error');
+            if (userInfo) {
+                try {
+                    var parsedUserInfo = JSON.parse(userInfo);
+                    log('userInfo内容: <pre>' + JSON.stringify(parsedUserInfo, null, 2) + '</pre>', 'success');
+                } catch (e) {
+                    log('userInfo解析失败: ' + e, 'error');
+                }
+            }
+        }
+        
+        // 检查ApiHelper
+        function testApiHelper() {
+            log('=== 开始检查ApiHelper ===');
+            
+            log('ApiHelper存在: ' + (typeof ApiHelper !== 'undefined' ? '是' : '否'), typeof ApiHelper !== 'undefined' ? 'success' : 'error');
+            
+            if (typeof ApiHelper !== 'undefined') {
+                log('ApiHelper方法列表: ' + Object.keys(ApiHelper).join(', '));
+                
+                // 测试getUrl方法
+                try {
+                    var url = ApiHelper.getUrl('/users/me');
+                    log('getUrl测试结果: ' + url, 'success');
+                } catch (e) {
+                    log('getUrl测试失败: ' + e, 'error');
+                }
+                
+                // 测试getToken方法
+                try {
+                    var token = ApiHelper.getToken();
+                    log('getToken测试结果: ' + (token ? token.substring(0, 20) + '...' : '无'), token ? 'success' : 'error');
+                } catch (e) {
+                    log('getToken测试失败: ' + e, 'error');
+                }
+            }
+        }
+        
+        // 检查网络连接
+        function testNetwork() {
+            log('=== 开始检查网络连接 ===');
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/me',
+                type: 'GET',
+                success: function(response) {
+                    log('网络连接成功，响应: <pre>' + JSON.stringify(response, null, 2) + '</pre>', 'success');
+                },
+                error: function(xhr, status, error) {
+                    log('网络连接失败', 'error');
+                    log('状态码: ' + xhr.status, 'error');
+                    log('错误信息: ' + error, 'error');
+                    log('响应内容: ' + xhr.responseText, 'error');
+                }
+            });
+        }
+        
+        // 测试登录
+        function testLogin() {
+            log('=== 开始测试登录 ===');
+            
+            var loginData = {
+                username: 'service001',
+                password: '123456'
+            };
+            
+            log('登录信息: 用户名=' + loginData.username + ', 密码=' + loginData.password);
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(loginData),
+                success: function(response) {
+                    log('登录成功，响应: <pre>' + JSON.stringify(response, null, 2) + '</pre>', 'success');
+                    
+                    // 保存token和用户信息
+                    if (response.code === 200 && response.data) {
+                        localStorage.setItem('token', response.data.token);
+                        localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                        log('已保存token和用户信息到localStorage', 'success');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    log('登录失败', 'error');
+                    log('状态码: ' + xhr.status, 'error');
+                    log('错误信息: ' + error, 'error');
+                    log('响应内容: ' + xhr.responseText, 'error');
+                }
+            });
+        }
+        
+        // 测试获取用户信息
+        function testGetUserInfo() {
+            log('=== 开始测试获取用户信息 ===');
+            
+            // 先检查token
+            var token = localStorage.getItem('token');
+            if (!token) {
+                log('localStorage中没有token，请先登录', 'error');
+                return;
+            }
+            
+            log('使用token: ' + token.substring(0, 20) + '...');
+            
+            // 使用ApiHelper.ajax获取用户信息
+            if (typeof ApiHelper !== 'undefined') {
+                log('使用ApiHelper.ajax发送请求');
+                
+                ApiHelper.ajax({
+                    url: ApiHelper.getUrl('/users/me'),
+                    type: 'GET',
+                    success: function(response) {
+                        log('ApiHelper请求成功响应: <pre>' + JSON.stringify(response, null, 2) + '</pre>', 'success');
+                        
+                        // 处理响应数据
+                        if (response.code === 200) {
+                            const userData = response.data;
+                            const user = userData.data || userData;
+                            log('解析后的用户信息: <pre>' + JSON.stringify(user, null, 2) + '</pre>', 'success');
+                        } else {
+                            log('ApiHelper请求成功但code不是200', 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        log('ApiHelper请求失败', 'error');
+                        log('状态码: ' + xhr.status, 'error');
+                        log('错误信息: ' + error, 'error');
+                        log('响应内容: ' + xhr.responseText, 'error');
+                    }
+                });
+            } else {
+                log('ApiHelper不可用，使用原始ajax请求');
+                
+                // 使用原始ajax请求
+                $.ajax({
+                    url: '/SmartCommunityServicePlatform/api/users/me',
+                    type: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    success: function(response) {
+                        log('原始请求成功响应: <pre>' + JSON.stringify(response, null, 2) + '</pre>', 'success');
+                        
+                        // 处理响应数据
+                        if (response.code === 200) {
+                            const userData = response.data;
+                            const user = userData.data || userData;
+                            log('解析后的用户信息: <pre>' + JSON.stringify(user, null, 2) + '</pre>', 'success');
+                        } else {
+                            log('原始请求成功但code不是200', 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        log('原始请求失败', 'error');
+                        log('状态码: ' + xhr.status, 'error');
+                        log('错误信息: ' + error, 'error');
+                        log('响应内容: ' + xhr.responseText, 'error');
+                    }
+                });
+            }
+        }
+        
+        // 页面加载时自动运行一些测试
+        $(document).ready(function() {
+            log('=== 页面加载完成 ===');
+            testLocalStorage();
+            testApiHelper();
+        });
+        
+        // 绑定按钮事件
+        $(document).on('click', '#testLocalStorage', testLocalStorage);
+        $(document).on('click', '#testApiHelper', testApiHelper);
+        $(document).on('click', '#testNetwork', testNetwork);
+        $(document).on('click', '#testLogin', testLogin);
+        $(document).on('click', '#testGetUserInfo', testGetUserInfo);
+    </script>
+</body>
+</html>

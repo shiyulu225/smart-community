@@ -1,0 +1,192 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鐗╁搧璇︽儏 - 浜屾墜甯傚満</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .detail-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .item-image {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .item-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .item-price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+        .item-info {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-label {
+            font-weight: 600;
+            min-width: 80px;
+        }
+        .item-description {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        .contact-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .back-btn {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <button class="btn btn-secondary back-btn" onclick="goBack()">杩斿洖鍒楄〃</button>
+        
+        <div class="detail-container">
+            <div class="row">
+                <!-- 鐗╁搧鍥剧墖 -->
+                <div class="col-md-6">
+                    <img id="itemImage" src="" alt="鐗╁搧鍥剧墖" class="item-image">
+                </div>
+                
+                <!-- 鐗╁搧淇℃伅 -->
+                <div class="col-md-6">
+                    <h1 class="item-title" id="itemTitle"></h1>
+                    <div class="item-price" id="itemPrice"></div>
+                    
+                    <div class="item-info">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="info-label">鍒嗙被:</span>
+                            <span id="itemCategory"></span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="info-label">鍙戝竷鑰?</span>
+                            <span id="itemPublisher"></span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="info-label">鍙戝竷鏃堕棿:</span>
+                            <span id="itemCreateTime"></span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="info-label">鐘舵€?</span>
+                            <span id="itemStatus"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- 鑱旂郴鏂瑰紡 -->
+                    <div class="contact-section">
+                        <h4>鑱旂郴鏂瑰紡</h4>
+                        <p id="itemContact"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 鐗╁搧鎻忚堪 -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3>鐗╁搧鎻忚堪</h3>
+                    <div class="item-description" id="itemDescription"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let itemId;
+        
+        // 椤甸潰鍔犺浇瀹屾垚鍚庤幏鍙栫墿鍝両D骞跺姞杞借鎯?        $(document).ready(function() {
+            // 浠嶶RL鍙傛暟涓幏鍙栫墿鍝両D
+            const urlParams = new URLSearchParams(window.location.search);
+            itemId = urlParams.get('id');
+            
+            if (!itemId) {
+                alert('鐗╁搧ID涓嶅瓨鍦?);
+                goBack();
+                return;
+            }
+            
+            // 鍔犺浇鐗╁搧璇︽儏
+            loadItemDetail();
+        });
+        
+        // 鍔犺浇鐗╁搧璇︽儏
+        function loadItemDetail() {
+            $.ajax({
+                url: `api/second-hand/${itemId}`,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderItemDetail(response.data);
+                    } else {
+                        alert('鍔犺浇鐗╁搧璇︽儏澶辫触: ' + response.message);
+                        goBack();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍔犺浇鐗╁搧璇︽儏澶辫触: ' + error);
+                    goBack();
+                }
+            });
+        }
+        
+        // 娓叉煋鐗╁搧璇︽儏
+        function renderItemDetail(item) {
+            // 璁剧疆椤甸潰鏍囬
+            document.title = `${item.title} - 浜屾墜甯傚満`;
+            
+            // 濉厖鐗╁搧淇℃伅
+            $('#itemTitle').text(item.title);
+            $('#itemPrice').text(`楼${item.price}`);
+            $('#itemCategory').text(item.category);
+            $('#itemPublisher').text(`鐢ㄦ埛${item.userId}`);
+            $('#itemCreateTime').text(formatDate(item.createTime));
+            $('#itemStatus').html(item.status === 0 ? '<span class="badge bg-success">鍦ㄥ敭</span>' : '<span class="badge bg-secondary">宸插敭鍑?/span>');
+            $('#itemDescription').text(item.description);
+            $('#itemContact').text(item.contact);
+            $('#itemImage').attr('src', item.image || 'https://via.placeholder.com/600x400');
+        }
+        
+        // 杩斿洖鐗╁搧鍒楄〃
+        function goBack() {
+            window.location.href = 'second_hand.html';
+        }
+        
+        // 鏍煎紡鍖栨棩鏈?        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
+

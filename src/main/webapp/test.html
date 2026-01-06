@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试页面</title>
+</head>
+<body>
+    <h1>测试页面</h1>
+    <p>如果您看到这个页面，说明服务器正常工作。</p>
+    <p>活动ID: <span id="activityId"></span></p>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const activityIdParam = urlParams.get('id');
+        document.getElementById('activityId').textContent = activityIdParam || '未提供';
+        console.log('页面加载成功，活动ID:', activityIdParam);
+    </script>
+</body>
+</html>

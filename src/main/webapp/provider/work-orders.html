@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>维修工单管理 - 智慧社区服务平台</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/bootstrap.bundle.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        .table-container {
+            margin-top: 20px;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-pending {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        .status-processing {
+            background-color: #007bff;
+            color: white;
+        }
+        .status-completed {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-canceled {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 状态选择模态对话框 -->
+    <div id="statusModal" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">选择工单状态</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="statusSelect">请选择要更新的工单状态:</label>
+                        <select class="form-control" id="statusSelect">
+                            <option value="1">处理中</option>
+                            <option value="2">已完成</option>
+                            <option value="3">已取消</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmStatusBtn">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="mt-5 text-center">维修工单管理</h1>
+        
+        <!-- 导航菜单 -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-success mt-3">
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">服务商首页</a>
+                    </li>
+                    <li class="nav-item active">
+                        <a class="nav-link" href="work-orders.html">维修工单管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="service-profile.html">服务信息管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reviews.html">用户评价管理</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/SmartCommunityServicePlatform/profile.html">个人中心</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- 筛选条件 -->
+        <div class="card mt-3">
+            <div class="card-header">
+                筛选条件
+            </div>
+            <div class="card-body">
+                <form id="filter-form">
+                    <div class="form-row">
+                        <div class="form-group col-md-3">
+                            <label for="status">工单状态</label>
+                            <select class="form-control" id="status">
+                                <option value="">全部</option>
+                                <option value="pending">待处理</option>
+                                <option value="processing">处理中</option>
+                                <option value="completed">已完成</option>
+                                <option value="canceled">已取消</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="keyword">关键词搜索</label>
+                            <input type="text" class="form-control" id="keyword" placeholder="维修内容、住户信息">
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="start-date">开始日期</label>
+                            <input type="date" class="form-control" id="start-date">
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="end-date">结束日期</label>
+                            <input type="date" class="form-control" id="end-date">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-success" onclick="searchWorkOrders()">搜索</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetFilters()">重置</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 工单列表 -->
+        <div class="table-container">
+            <h3 class="mb-3">维修工单列表</h3>
+            <table class="table table-striped">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>工单编号</th>
+                        <th>住户信息</th>
+                        <th>维修内容</th>
+                        <th>联系电话</th>
+                        <th>提交时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="work-orders-list">
+                    <!-- 工单数据将通过JavaScript动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        // 添加全局错误处理
+        window.addEventListener('error', function(e) {
+            console.error('全局未捕获错误:', e.error);
+            console.error('错误文件:', e.filename);
+            console.error('错误行号:', e.lineno);
+            console.error('错误列号:', e.colno);
+        });
+        
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            console.log('====================================');
+            console.log('页面加载完成，开始检查登录状态');
+            console.log('当前URL:', window.location.href);
+            
+            // 检查localStorage中的所有项目
+            console.log('localStorage中的所有项目:');
+            for (var i = 0; i < localStorage.length; i++) {
+                var key = localStorage.key(i);
+                var value = localStorage.getItem(key);
+                console.log('  ' + key + ': ' + value);
+            }
+            
+            // 检查登录状态
+            console.log('检查ApiHelper是否可用:', typeof ApiHelper !== 'undefined');
+            
+            if (typeof ApiHelper !== 'undefined') {
+                console.log('检查登录状态结果:', ApiHelper.checkLogin());
+                if (ApiHelper.checkLogin()) {
+                    // 加载工单列表
+                    console.log('登录状态有效，开始加载工单列表');
+                    loadWorkOrders();
+                }
+            } else {
+                console.error('ApiHelper未定义，无法检查登录状态');
+            }
+            console.log('====================================');
+        });
+        
+        // 加载工单列表
+        function loadWorkOrders() {
+            console.log('====================================');
+            console.log('开始加载工单列表');
+            
+            // 检查ApiHelper是否可用
+            if (typeof ApiHelper === 'undefined') {
+                console.error('ApiHelper未定义，无法发送API请求');
+                alert('系统错误：ApiHelper未加载');
+                return;
+            }
+            
+            // 调用API获取工单数据
+            var apiUrl = ApiHelper.getUrl('/repairs/assigned');
+            console.log('API URL:', apiUrl);
+            console.log('使用的token:', localStorage.getItem('token'));
+            
+            // 先直接打印token，确保它存在
+            if (!localStorage.getItem('token')) {
+                console.error('localStorage中没有token，API请求可能会失败');
+            }
+            
+            // 尝试使用原生XMLHttpRequest作为备选方案，用于调试
+            function tryNativeRequest() {
+                console.log('尝试使用原生XMLHttpRequest发送请求');
+                var xhr = new XMLHttpRequest();
+                xhr.open('GET', apiUrl, true);
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                if (localStorage.getItem('token')) {
+                    xhr.setRequestHeader('Authorization', 'Bearer ' + localStorage.getItem('token'));
+                }
+                
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === 4) {
+                        console.log('原生请求完成');
+                        console.log('状态码:', xhr.status);
+                        console.log('响应头:', xhr.getAllResponseHeaders());
+                        console.log('响应内容:', xhr.responseText);
+                        
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            console.log('解析后的响应:', response);
+                            
+                            if (xhr.status === 200 && response && response.code === 200 && response.data && Array.isArray(response.data.list)) {
+                                console.log('原生请求成功获取工单数据，长度:', response.data.list.length);
+                                // 使用成功获取的数据
+                                var workOrders = response.data.list.map(function(order, index) {
+                                    // 转换状态值为前端使用的字符串格式
+                                    var statusMap = {
+                                        0: 'pending',
+                                        1: 'processing',
+                                        2: 'completed',
+                                        3: 'canceled'
+                                    };
+                                    
+                                    // 格式化提交时间
+                                    var submitTimeStr = '';
+                                    if (order.submitTime) {
+                                        if (typeof order.submitTime === 'string') {
+                                            submitTimeStr = order.submitTime;
+                                        } else {
+                                            try {
+                                                var date = new Date(order.submitTime);
+                                                submitTimeStr = date.toLocaleString('zh-CN');
+                                            } catch (e) {
+                                                console.error('日期格式化错误:', e);
+                                                submitTimeStr = String(order.submitTime);
+                                            }
+                                        }
+                                    }
+                                    
+                                    return {
+                                        id: order.id || '',
+                                        residentName: order.residentName || '',
+                                        residentPhone: order.residentPhone || '',
+                                        content: order.content || '',
+                                        submitTime: submitTimeStr || '',
+                                        status: statusMap[order.status] || 'pending'
+                                    };
+                                });
+                                
+                                displayWorkOrders(workOrders);
+                            } else {
+                                console.error('原生请求获取的响应格式不正确');
+                            }
+                        } catch (e) {
+                            console.error('解析响应失败:', e);
+                        }
+                    }
+                };
+                
+                xhr.send();
+            }
+            
+            // 首先尝试使用ApiHelper
+            ApiHelper.ajax({
+                url: apiUrl,
+                type: 'GET',
+                success: function(response) {
+                    console.log('ApiHelper.ajax响应:', response);
+                    console.log('响应类型:', typeof response);
+                    console.log('响应结构:', JSON.stringify(response, null, 2));
+                    
+                    if (response && response.code === 200) {
+                        console.log('API响应码正确');
+                        if (response.data) {
+                            console.log('响应包含data:', response.data);
+                            if (Array.isArray(response.data.list)) {
+                                console.log('响应包含list数组，长度:', response.data.list.length);
+                                // 处理API返回的数据，确保格式正确
+                                var workOrders = response.data.list.map(function(order, index) {
+                                    console.log('原始工单数据[' + index + ']:', JSON.stringify(order, null, 2));
+                                    // 转换状态值为前端使用的字符串格式
+                                    var statusMap = {
+                                        0: 'pending',
+                                        1: 'processing',
+                                        2: 'completed',
+                                        3: 'canceled'
+                                    };
+                                    
+                                    // 格式化提交时间
+                                    var submitTimeStr = '';
+                                    if (order.submitTime) {
+                                        if (typeof order.submitTime === 'string') {
+                                            // 如果已经是字符串，直接使用
+                                            submitTimeStr = order.submitTime;
+                                        } else if (order.submitTime instanceof Date) {
+                                            // 如果是Date对象，格式化
+                                            submitTimeStr = order.submitTime.toLocaleString('zh-CN');
+                                        } else {
+                                            // 其他情况，尝试转换
+                                            try {
+                                                var date = new Date(order.submitTime);
+                                                submitTimeStr = date.toLocaleString('zh-CN');
+                                            } catch (e) {
+                                                console.error('日期格式化错误:', e);
+                                                submitTimeStr = String(order.submitTime);
+                                            }
+                                        }
+                                    }
+                                    
+                                    var processedOrder = {
+                                        id: order.id || '',
+                                        residentName: order.residentName || '',
+                                        residentPhone: order.residentPhone || '',
+                                        content: order.content || '',
+                                        submitTime: submitTimeStr || '',
+                                        status: statusMap[order.status] || 'pending'
+                                    };
+                                    console.log('处理后的工单数据[' + index + ']:', JSON.stringify(processedOrder, null, 2));
+                                    return processedOrder;
+                                });
+                                
+                                console.log('处理后的工单列表:', JSON.stringify(workOrders, null, 2));
+                                displayWorkOrders(workOrders);
+                            } else {
+                                console.error('响应data.list不是数组:', response.data.list);
+                                console.error('data.list类型:', typeof response.data.list);
+                                alert('加载工单数据失败：响应数据格式不正确');
+                                // 尝试使用原生请求作为备选
+                                tryNativeRequest();
+                            }
+                        } else {
+                            console.error('响应不包含data:', response);
+                            alert('加载工单数据失败：响应缺少data字段');
+                            // 尝试使用原生请求作为备选
+                            tryNativeRequest();
+                        }
+                    } else {
+                        console.error('API返回数据格式错误:', response);
+                        alert('加载工单数据失败：API返回错误');
+                        // 尝试使用原生请求作为备选
+                        tryNativeRequest();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('ApiHelper.ajax请求失败');
+                    console.error('错误信息:', error);
+                    console.error('XHR对象:', xhr);
+                    console.error('状态:', status);
+                    console.error('状态码:', xhr.status);
+                    console.error('响应头:', xhr.getAllResponseHeaders());
+                    console.error('响应内容:', xhr.responseText);
+                    alert('加载工单数据失败，请稍后重试');
+                    
+                    // 尝试使用原生请求作为备选
+                    tryNativeRequest();
+                }
+            });
+            
+            console.log('====================================');
+        }
+        
+        // 显示工单列表
+        function displayWorkOrders(workOrders) {
+            console.log('开始渲染工单列表，工单数量:', workOrders.length);
+            var tbody = document.getElementById('work-orders-list');
+            console.log('获取到的tbody元素:', tbody);
+            tbody.innerHTML = '';
+            
+            if (workOrders.length === 0) {
+                console.log('工单列表为空，显示空数据提示');
+                // 显示空数据提示
+                var emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="7" class="text-center py-3">
+                        <h5>暂无工单数据</h5>
+                        <p>当前没有符合条件的维修工单</p>
+                    </td>
+                `;
+                tbody.appendChild(emptyRow);
+            } else {
+                console.log('开始遍历工单列表');
+                workOrders.forEach(function(order, index) {
+                    console.log('渲染工单[' + index + ']:', order);
+                    var row = document.createElement('tr');
+                    // 使用模板字符串创建行内容，确保id存在
+                    row.innerHTML = `
+                        <td>${order.id || ''}</td>
+                        <td>${order.residentName || ''}</td>
+                        <td>${order.content || ''}</td>
+                        <td>${order.residentPhone || ''}</td>
+                        <td>${order.submitTime || ''}</td>
+                        <td><span class="status-badge status-${order.status}">${getStatusText(order.status)}</span></td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" onclick="viewOrder('${order.id || ''}')">查看</button>
+                            <button class="btn btn-success btn-sm" onclick="processOrder('${order.id || ''}')">处理</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                console.log('工单列表渲染完成');
+            }
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            var statusMap = {
+                'pending': '待处理',
+                'processing': '处理中',
+                'completed': '已完成',
+                'canceled': '已取消'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // 查看工单详情
+        function viewOrder(orderId) {
+            alert('查看工单详情: ' + orderId);
+            // 这里可以跳转到工单详情页面
+        }
+        
+        // 当前选中的工单ID
+        var currentOrderId = null;
+        
+        // 处理工单
+        function processOrder(orderId) {
+            currentOrderId = orderId;
+            $('#statusModal').modal('show');
+        }
+        
+        // 确认状态更新
+        document.getElementById('confirmStatusBtn').addEventListener('click', function() {
+            var newStatus = parseInt(document.getElementById('statusSelect').value);
+            
+            // 验证状态值是否有效
+            if (isNaN(newStatus) || newStatus < 1 || newStatus > 3) {
+                alert('无效的状态代码，请重新选择');
+                return;
+            }
+            
+            // 确认操作
+            if (confirm('确认要将工单状态更新为"' + getStatusTextFromCode(newStatus) + '"吗？')) {
+                // 调用API更新状态
+                var apiUrl = ApiHelper.getUrl('/repairs/' + currentOrderId + '/status');
+                
+                ApiHelper.ajax({
+                    url: apiUrl,
+                    type: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ status: newStatus }),
+                    success: function(response) {
+                        // 更新成功
+                        alert('工单状态更新成功');
+                        // 重新加载工单列表
+                        loadWorkOrders();
+                        // 关闭模态对话框
+                        $('#statusModal').modal('hide');
+                    },
+                    error: function(xhr, status, error) {
+                        // 更新失败
+                        console.error('更新工单状态失败:', error);
+                        alert('更新工单状态失败，请稍后重试');
+                        // 关闭模态对话框
+                        $('#statusModal').modal('hide');
+                    }
+                });
+            } else {
+                // 用户取消确认
+                $('#statusModal').modal('hide');
+            }
+        });
+        
+        // 根据状态代码获取状态文本
+        function getStatusTextFromCode(statusCode) {
+            var statusMap = {
+                0: '待处理',
+                1: '处理中',
+                2: '已完成',
+                3: '已取消'
+            };
+            return statusMap[statusCode] || '未知状态';
+        }
+        
+        // 搜索工单
+        function searchWorkOrders() {
+            var status = document.getElementById('status').value;
+            var keyword = document.getElementById('keyword').value;
+            var startDate = document.getElementById('start-date').value;
+            var endDate = document.getElementById('end-date').value;
+            
+            console.log('搜索条件:', { status, keyword, startDate, endDate });
+            // 这里应该调用API搜索工单
+            // 由于是示例，暂时重新加载数据
+            loadWorkOrders();
+        }
+        
+        // 重置筛选条件
+        function resetFilters() {
+            document.getElementById('filter-form').reset();
+            loadWorkOrders();
+        }
+    </script>
+</body>
+</html>

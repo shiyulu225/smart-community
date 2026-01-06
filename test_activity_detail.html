@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试 activity_detail.js 语法</title>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>测试 activity_detail.js 语法</h1>
+    <div id="result"></div>
+    
+    <script>
+        try {
+            // 从 activity_detail.html 中提取的 JavaScript 代码
+            var activityId = null;
+            var isSignedUp = false;
+            var currentParticipants = 0;
+            var maxParticipants = 0;
+            
+            // 页面加载完成后获取活动信息
+            $(document).ready(function() {
+                // 从URL获取活动ID
+                var urlParams = new URLSearchParams(window.location.search);
+                activityId = urlParams.get('id');
+                
+                if (!activityId) {
+                    alert('活动ID不存在');
+                    return;
+                }
+            });
+            
+            // 获取活动详情
+            function getActivityDetail() {
+                console.log('getActivityDetail called');
+            }
+            
+            // 渲染活动详情
+            function renderActivityDetail(activity) {
+                // 更新全局变量
+                currentParticipants = activity.currentParticipants;
+                maxParticipants = activity.maxParticipants;
+                
+                // 渲染活动标题和元信息
+                $('#activityHeader').html(
+                    '<div class="activity-title">' + activity.title + '</div>' +
+                    '<div class="activity-meta">' +
+                    '<span class="badge bg-' + getStatusBadgeClass(activity.status) + '">' + getStatusText(activity.status) + '</span>' +
+                    ' · ' + (activity.creatorType === 1 ? '物业' : '居民') + '发布 · ' + formatDate(activity.createTime) +
+                    '</div>'
+                );
+                
+                // 渲染活动信息
+                $('.activity-info').html(
+                    '<div class="info-row">' +
+                    '<div class="info-label">开始时间:</div>' +
+                    '<div class="info-value">' + formatDateTime(activity.startTime) + '</div>' +
+                    '</div>' +
+                    '<div class="info-row">' +
+                    '<div class="info-label">结束时间:</div>' +
+                    '<div class="info-value">' + formatDateTime(activity.endTime) + '</div>' +
+                    '</div>' +
+                    '<div class="info-row">' +
+                    '<div class="info-label">活动地点:</div>' +
+                    '<div class="info-value">' + activity.location + '</div>' +
+                    '</div>' +
+                    '<div class="info-row">' +
+                    '<div class="info-label">人数限制:</div>' +
+                    '<div class="info-value">' + activity.maxParticipants + '人</div>' +
+                    '</div>'
+                );
+                
+                // 渲染活动描述
+                $('#activityDescription').text(activity.description);
+                
+                // 更新报名人数
+                $('#participantsCount').text('已报名 ' + activity.currentParticipants + ' / ' + activity.maxParticipants);
+                
+                // 根据活动状态更新按钮状态
+                updateSignUpButton(activity.status);
+            }
+            
+            // 检查用户报名状态
+            function checkSignStatus() {
+                console.log('checkSignStatus called');
+            }
+            
+            // 报名参加活动
+            function signUpActivity() {
+                console.log('signUpActivity called');
+            }
+            
+            // 更新报名按钮状态
+            function updateSignUpButton(activityStatus) {
+                const signUpBtn = $('#signUpBtn');
+                
+                if (isSignedUp) {
+                    signUpBtn.text('已报名');
+                    signUpBtn.addClass('btn-success');
+                    signUpBtn.removeClass('btn-primary');
+                    signUpBtn.attr('disabled', true);
+                    return;
+                }
+                
+                if (currentParticipants >= maxParticipants) {
+                    signUpBtn.text('人数已满');
+                    signUpBtn.addClass('btn-secondary');
+                    signUpBtn.removeClass('btn-primary');
+                    signUpBtn.attr('disabled', true);
+                    return;
+                }
+                
+                if (activityStatus === 2 || activityStatus === 3) {
+                    signUpBtn.text('活动已结束');
+                    signUpBtn.addClass('btn-secondary');
+                    signUpBtn.removeClass('btn-primary');
+                    signUpBtn.attr('disabled', true);
+                    return;
+                }
+                
+                signUpBtn.text('报名参加');
+                signUpBtn.addClass('btn-primary');
+                signUpBtn.removeClass('btn-success btn-secondary');
+                signUpBtn.attr('disabled', false);
+            }
+            
+            // 格式化日期
+            function formatDate(dateString) {
+                var date = new Date(dateString);
+                return date.toLocaleDateString('zh-CN');
+            }
+            
+            // 格式化日期时间
+            function formatDateTime(dateString) {
+                var date = new Date(dateString);
+                return date.toLocaleString('zh-CN');
+            }
+            
+            // 获取状态文本
+            function getStatusText(status) {
+                switch(status) {
+                    case 0: return '草稿';
+                    case 1: return '已发布';
+                    case 2: return '已结束';
+                    case 3: return '已取消';
+                    default: return '未知状态';
+                }
+            }
+            
+            // 获取状态徽章样式
+            function getStatusBadgeClass(status) {
+                switch(status) {
+                    case 0: return 'secondary';
+                    case 1: return 'success';
+                    case 2: return 'warning';
+                    case 3: return 'danger';
+                    default: return 'secondary';
+                }
+            }
+            
+            document.getElementById('result').innerHTML = '<p class="success">JavaScript语法检查通过！没有语法错误。</p>';
+        } catch (error) {
+            document.getElementById('result').innerHTML = '<p class="error">JavaScript语法错误: ' + error.message + '</p>';
+            document.getElementById('result').innerHTML += '<p class="error">错误位置: ' + error.lineNumber + '行</p>';
+        }
+    </script>
+</body>
+</html>

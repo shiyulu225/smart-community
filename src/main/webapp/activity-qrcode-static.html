@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>活动二维码</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .qr-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .qr-image {
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: white;
+        }
+        .info {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 5px;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>活动二维码签到</h1>
+        
+        <div class="qr-container">
+            <p><strong>活动ID:</strong> <span id="activityIdDisplay">29</span></p>
+            <p><strong>二维码URL:</strong> <span id="qrUrlDisplay">http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode</span></p>
+            <br>
+            <img id="qrImage" class="qr-image" 
+                 src="http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode" 
+                 alt="活动二维码" 
+                 width="300" 
+                 height="300"
+                 onerror="this.style.display='none'; document.getElementById('error').style.display='block';"
+                 onload="this.style.display='block'; document.getElementById('success').style.display='block';">
+            
+            <div id="success" class="status success" style="display: none;">
+                ✓ 二维码加载成功！
+            </div>
+            
+            <div id="error" class="status error" style="display: none;">
+                ✗ 二维码加载失败，请检查服务器是否正常运行
+            </div>
+            
+            <p class="info">请使用手机扫描二维码进行签到</p>
+            <div>
+                <a id="downloadLink" href="http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode" 
+                   download="activity_29_qrcode.png" 
+                   class="btn">下载二维码</a>
+                <button class="btn" onclick="window.print()">打印二维码</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const activityId = urlParams.get('id');
+            
+            if (activityId) {
+                const qrUrl = `http://localhost:8083/SmartCommunityServicePlatform/api/activities/${activityId}/qrcode`;
+                document.getElementById('activityIdDisplay').textContent = activityId;
+                document.getElementById('qrUrlDisplay').textContent = qrUrl;
+                document.getElementById('qrImage').src = qrUrl;
+                document.getElementById('downloadLink').href = qrUrl;
+                document.getElementById('downloadLink').download = `activity_${activityId}_qrcode.png`;
+            }
+        };
+    </script>
+</body>
+</html>

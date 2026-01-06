@@ -1,0 +1,541 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邻里圈</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .moment-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .moment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        .moment-content {
+            margin-top: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .moment-images {
+            margin-top: 10px;
+        }
+        .moment-image {
+            max-width: 100%;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .moment-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .action-btn:hover {
+            background-color: #f0f0f0;
+        }
+        .action-btn.active {
+            color: #dc3545;
+        }
+        .comments-section {
+            margin-top: 15px;
+        }
+        .comment-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .comment-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+        .comment-content {
+            margin-left: 10px;
+            font-size: 14px;
+        }
+        .comment-input {
+            margin-top: 15px;
+        }
+        .new-moment-form {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .load-more {
+            text-align: center;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">邻里圈</h1>
+        
+        <!-- 发布动态 -->
+        <div class="new-moment-form">
+            <div class="mb-3">
+                <textarea id="moment-content" class="form-control" rows="3" placeholder="分享你的生活..."></textarea>
+            </div>
+            <div class="mb-3">
+                <input type="file" id="moment-images" class="form-control" multiple accept="image/*">
+            </div>
+            <button id="publish-btn" class="btn btn-primary">发布</button>
+        </div>
+        
+        <!-- 动态列表 -->
+        <div id="moments-list">
+            <!-- 动态将通过JavaScript动态加载 -->
+        </div>
+        
+        <!-- 加载更多按钮 -->
+        <div class="load-more">
+            <button id="load-more-btn" class="btn btn-secondary">加载更多</button>
+        </div>
+    </div>
+    
+    <script>
+        // 页面加载完成后初始化
+        $(document).ready(function() {
+            // 加载动态列表
+            loadMoments();
+            
+            // 发布动态按钮事件
+            $('#publish-btn').click(function() {
+                publishMoment();
+            });
+            
+            // 加载更多按钮事件
+            $('#load-more-btn').click(function() {
+                loadMoreMoments();
+            });
+        });
+        
+        // 当前页码
+        var currentPage = 1;
+        // 是否还有更多数据
+        var hasMore = true;
+        
+        // 加载动态列表
+        function loadMoments() {
+            // 获取JWT token
+            var token = localStorage.getItem('token');
+            
+            var headers = {};
+            if (token) {
+                headers['Authorization'] = 'Bearer ' + token;
+            }
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/moments',
+                type: 'GET',
+                headers: headers,
+                data: {
+                    pageNum: 1,
+                    pageSize: 10
+                },
+                dataType: 'json',
+                success: function(response) {
+                    console.log('API返回数据:', response);
+                    if (response.code === 200) {
+                        $('#moments-list').empty();
+                        console.log('准备渲染动态，数据数量:', response.data.list.length);
+                        renderMoments(response.data.list);
+                        currentPage = 1;
+                        hasMore = response.data.list.length > 0;
+                    } else {
+                        alert('获取动态列表失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('获取动态列表失败: ' + error);
+                }
+            });
+        }
+        
+        // 加载更多动态
+        function loadMoreMoments() {
+            if (!hasMore) {
+                alert('没有更多数据了');
+                return;
+            }
+            
+            // 获取JWT token
+            var token = localStorage.getItem('token');
+            var headers = {};
+            if (token) {
+                headers['Authorization'] = 'Bearer ' + token;
+            }
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/moments',
+                type: 'GET',
+                headers: headers,
+                data: {
+                    pageNum: currentPage + 1,
+                    pageSize: 10
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        if (response.data.list.length > 0) {
+                            renderMoments(response.data.list);
+                            currentPage++;
+                        } else {
+                            hasMore = false;
+                            alert('没有更多数据了');
+                        }
+                    } else {
+                        alert('加载更多动态失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('加载更多动态失败: ' + error);
+                }
+            });
+        }
+        
+        // 渲染动态列表
+        function renderMoments(moments) {
+            console.log('进入renderMoments函数，数据:', moments);
+            // 处理空数据情况
+            if (moments.length === 0) {
+                $('#moments-list').html('<div class="empty-moments text-center py-5">暂无动态，快来发布第一条动态吧！</div>');
+                console.log('数据为空，显示空状态');
+                return;
+            }
+            
+            moments.forEach(function(moment) {
+                var momentHtml = '<div class="card moment-card" data-moment-id="' + moment.id + '">' +
+                    '<div class="card-body">' +
+                    '<div class="d-flex align-items-center">' +
+                    '<img src="https://picsum.photos/40" alt="用户头像" class="moment-avatar">' +
+                    '<div class="ml-2">' +
+                    '<h5 class="card-title mb-0">用户' + moment.userId + '</h5>' +
+                    '<p class="card-text text-muted small">' + formatDate(moment.createTime) + '</p>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="moment-content">' + moment.content + '</div>' +
+                    
+                    // 动态图片
+                '<div class="moment-images row">';
+                    
+                if (moment.images) {
+                    try {
+                        var images = JSON.parse(moment.images);
+                        for (var i = 0; i < images.length; i++) {
+                            var image = images[i];
+                            momentHtml += '<div class="col-md-4"><img src="' + image + '" alt="动态图片" class="moment-image"></div>';
+                        }
+                    } catch (e) {
+                        console.error('解析图片数据失败:', e, moment.images);
+                    }
+                }
+                
+                momentHtml += '</div>' +
+                // 动态操作
+                '<div class="moment-actions">' +
+                '<button class="action-btn like-btn ' + (moment.liked ? 'active' : '') + '" data-moment-id="' + moment.id + '">' +
+                '<span class="like-icon">👍</span> <span class="like-count">' + (moment.likeCount || 0) + '</span>' +
+                '</button>' +
+                '<button class="action-btn comment-btn" data-moment-id="' + moment.id + '">' +
+                '<span class="comment-icon">💬</span> <span class="comment-count">' + (moment.commentCount || 0) + '</span>' +
+                '</button>' +
+                '</div>' +
+                // 评论列表
+                '<div class="comments-section" id="comments-' + moment.id + '">' +
+                // 评论将通过JavaScript动态加载
+                '</div>' +
+                // 评论输入框
+                '<div class="comment-input">' +
+                '<div class="input-group">' +
+                '<input type="text" class="form-control comment-content-input" placeholder="写下你的评论..." data-moment-id="' + moment.id + '">' +
+                '<button class="btn btn-primary send-comment-btn" data-moment-id="' + moment.id + '">发送</button>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+                
+                $('#moments-list').append(momentHtml);
+            });
+            
+            // 绑定点赞按钮事件
+            bindLikeEvents();
+            
+            // 绑定评论按钮事件
+            bindCommentEvents();
+            
+            // 绑定发送评论按钮事件
+            bindSendCommentEvents();
+        }
+        
+        // 发布动态
+        function publishMoment() {
+            var content = $('#moment-content').val();
+            
+            console.log('发布动态开始，内容:', content);
+            
+            if (!content.trim()) {
+                alert('请输入动态内容');
+                console.log('内容为空，发布失败');
+                return;
+            }
+            
+            // 获取JWT token
+            var token = localStorage.getItem('token');
+            console.log('JWT token:', token ? '存在' : '不存在');
+            
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/moments',
+                type: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+                data: JSON.stringify({ content: content }),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(response) {
+                    console.log('发布成功，响应:', response);
+                    if (response.code === 200) {
+                        alert('发布成功');
+                        $('#moment-content').val('');
+                        $('#moment-images').val('');
+                        // 重新加载动态列表
+                        loadMoments();
+                    } else {
+                        alert('发布失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('发布失败，错误:', error, '状态:', status, '响应:', xhr.responseText);
+                    alert('发布失败: ' + error);
+                }
+            });
+        }
+        
+        // 绑定点赞按钮事件
+        function bindLikeEvents() {
+            $('.like-btn').click(function() {
+                var momentId = $(this).data('moment-id');
+                var $this = $(this);
+                
+                // 获取JWT token
+                var token = localStorage.getItem('token');
+                if (!token) {
+                    alert('请先登录');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                $.ajax({
+                    url: 'api/moments/like',
+                    type: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    data: JSON.stringify({ momentId: momentId }),
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 200) {
+                            var isLiked = response.data.isLiked;
+                            var likeCount = response.data.likeCount;
+                            
+                            // 更新按钮状态
+                            if (isLiked) {
+                                $this.addClass('active');
+                            } else {
+                                $this.removeClass('active');
+                            }
+                            
+                            // 更新点赞数
+                            $this.find('.like-count').text(likeCount);
+                        } else {
+                            alert('点赞操作失败: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('点赞操作失败: ' + error);
+                    }
+                });
+            });
+        }
+        
+        // 绑定评论按钮事件
+        function bindCommentEvents() {
+            $('.comment-btn').click(function() {
+                var momentId = $(this).data('moment-id');
+                var $commentsSection = $('#comments-' + momentId);
+                
+                // 如果评论列表为空，则加载评论
+                if ($commentsSection.html().trim() === '') {
+                    loadComments(momentId);
+                } else {
+                    // 否则切换显示/隐藏
+                    $commentsSection.toggle();
+                }
+            });
+        }
+        
+        // 绑定发送评论按钮事件
+        function bindSendCommentEvents() {
+            $('.send-comment-btn').click(function() {
+                var momentId = $(this).data('moment-id');
+                var content = $('.comment-content-input[data-moment-id="' + momentId + '"]').val();
+                
+                if (!content.trim()) {
+                    alert('请输入评论内容');
+                    return;
+                }
+                
+                addComment(momentId, content);
+            });
+            
+            // 回车发送评论
+            $('.comment-content-input').keypress(function(e) {
+                if (e.which === 13) {
+                    var momentId = $(this).data('moment-id');
+                    var content = $(this).val();
+                    
+                    if (content.trim()) {
+                        addComment(momentId, content);
+                    }
+                }
+            });
+        }
+        
+        // 加载评论列表
+        function loadComments(momentId) {
+            // 获取JWT token
+            var token = localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            $.ajax({
+                url: 'api/moments/' + momentId + '/comments',
+                type: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+                data: {
+                    pageNum: 1,
+                    pageSize: 10
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderComments(momentId, response.data.list);
+                    } else {
+                        alert('加载评论失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('加载评论失败: ' + error);
+                }
+            });
+        }
+        
+        // 渲染评论列表
+        function renderComments(momentId, comments) {
+            var $commentsSection = $('#comments-' + momentId);
+            $commentsSection.empty();
+            
+            comments.forEach(function(comment) {
+                var commentHtml = '<div class="comment-item">' +
+                    '<div class="d-flex align-items-start">' +
+                    '<img src="https://picsum.photos/30" alt="用户头像" class="comment-avatar">' +
+                    '<div class="comment-content">' +
+                    '<strong>用户' + comment.userId + '</strong> ' + comment.content +
+                    '<p class="text-muted small">' + formatDate(comment.createTime) + '</p>' +
+                    '</div></div></div>';
+                
+                $commentsSection.append(commentHtml);
+            });
+        }
+        
+        // 添加评论
+        function addComment(momentId, content) {
+            // 获取JWT token
+            var token = localStorage.getItem('token');
+            if (!token) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            $.ajax({
+                url: 'api/moments/comment',
+                type: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+                data: JSON.stringify({
+                    momentId: momentId,
+                    content: content
+                }),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        // 清空评论输入框
+                        $('.comment-content-input[data-moment-id="' + momentId + '"]').val('');
+                        
+                        // 更新评论数
+                        $('.comment-btn[data-moment-id="' + momentId + '"] .comment-count').text(response.data.commentCount);
+                        
+                        // 重新加载评论列表
+                        loadComments(momentId);
+                    } else {
+                        alert('添加评论失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('添加评论失败: ' + error);
+                }
+            });
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
+
+

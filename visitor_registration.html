@@ -1,0 +1,332 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>璁垮鐧昏</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .container {
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .btn-success:hover {
+            background-color: #1e7e34;
+            border-color: #1e7e34;
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .visitor-list {
+            margin-top: 30px;
+        }
+        .visitor-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background-color: white;
+        }
+        .visitor-status {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .visitor-status.active {
+            background-color: #28a745;
+            color: white;
+        }
+        .visitor-status.expired {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 瀵艰埅鏍?-->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">鏅烘収绀惧尯鏈嶅姟骞冲彴</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">棣栭〉</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair.html">鍦ㄧ嚎鎶ヤ慨</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair_list.html">鎶ヤ慨璁板綍</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="property_fee.html">鐗╀笟璐圭即绾?/a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="parking_management.html">鍋滆溅浣嶇鐞?/a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="visitor_registration.html">璁垮鐧昏</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">涓汉涓績</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 涓诲唴瀹瑰尯 -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- 璁垮鐧昏鍗＄墖 -->
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h4>璁垮鐧昏</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="visitorForm">
+                            <!-- 璁垮淇℃伅 -->
+                            <div class="mb-5">
+                                <h5>璁垮淇℃伅</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="visitorName">璁垮濮撳悕 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="visitorName" name="visitorName" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="visitorId">韬唤璇佸彿 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="visitorId" name="visitorId" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="visitorPhone">鑱旂郴鐢佃瘽 <span class="text-danger">*</span></label>
+                                            <input type="tel" class="form-control" id="visitorPhone" name="visitorPhone" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="visitorCar">杞︾墝鍙?/label>
+                                            <input type="text" class="form-control" id="visitorCar" name="visitorCar">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 璁块棶淇℃伅 -->
+                            <div class="mb-5">
+                                <h5>璁块棶淇℃伅</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="visitDate">璁块棶鏃ユ湡 <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="visitDate" name="visitDate" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="visitTime">璁块棶鏃堕棿 <span class="text-danger">*</span></label>
+                                            <input type="time" class="form-control" id="visitTime" name="visitTime" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="building">璁块棶妤兼爧 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="building" name="building" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="room">璁块棶鎴块棿 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="room" name="room" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="visitReason">璁块棶浜嬬敱 <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="visitReason" name="visitReason" rows="3" required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- 鎻愪氦鎸夐挳 -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">鎻愪氦鐧昏</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 鏈€杩戣瀹㈠垪琛?-->
+                <div class="visitor-list">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>鏈€杩戣瀹?/h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="visitorList">
+                                <!-- 璁垮鍒楄〃灏嗛€氳繃JavaScript鍔ㄦ€佺敓鎴?-->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 椤佃剼 -->
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="container p-4">
+            <p class="mb-0">漏 2024 鏅烘収绀惧尯鏈嶅姟骞冲彴. 淇濈暀鎵€鏈夋潈鍒?</p>
+        </div>
+    </footer>
+
+    
+    <script>
+        // 椤甸潰鍔犺浇鏃跺垵濮嬪寲
+        window.onload = function() {
+            // 璁剧疆榛樿璁块棶鏃ユ湡涓轰粖澶?            var today = new Date().toISOString().split('T')[0];
+            document.getElementById('visitDate').value = today;
+
+            // 缁戝畾琛ㄥ崟鎻愪氦浜嬩欢
+            document.getElementById('visitorForm').addEventListener('submit', handleFormSubmit);
+
+            // 鍔犺浇鏈€杩戣瀹㈠垪琛?            loadVisitorList();
+        };
+
+        // 澶勭悊琛ㄥ崟鎻愪氦
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            // 鑾峰彇琛ㄥ崟鏁版嵁
+            var formData = {
+                visitorName: document.getElementById('visitorName').value,
+                visitorId: document.getElementById('visitorId').value,
+                visitorPhone: document.getElementById('visitorPhone').value,
+                visitorCar: document.getElementById('visitorCar').value,
+                visitDate: document.getElementById('visitDate').value,
+                visitTime: document.getElementById('visitTime').value,
+                building: document.getElementById('building').value,
+                room: document.getElementById('room').value,
+                visitReason: document.getElementById('visitReason').value
+            };
+
+            // 绠€鍗曢獙璇?            if (!formData.visitorName || !formData.visitorId || !formData.visitorPhone || 
+                !formData.visitDate || !formData.visitTime || !formData.building || 
+                !formData.room || !formData.visitReason) {
+                alert('璇峰～鍐欐墍鏈夊繀濉瓧娈?);
+                return;
+            }
+
+            // 妯℃嫙API璇锋眰
+            alert('璁垮鐧昏鎴愬姛锛?);
+
+            // 閲嶇疆琛ㄥ崟
+            document.getElementById('visitorForm').reset();
+            
+            // 閲嶆柊鍔犺浇璁垮鍒楄〃
+            loadVisitorList();
+        }
+
+        // 鍔犺浇鏈€杩戣瀹㈠垪琛?        function loadVisitorList() {
+            // 妯℃嫙API鏁版嵁
+            var visitors = [
+                {
+                    id: 1,
+                    visitorName: '寮犱笁',
+                    visitDate: '2024-01-15',
+                    visitTime: '14:30',
+                    building: 'A鏍?,
+                    room: '101',
+                    status: 'active'
+                },
+                {
+                    id: 2,
+                    visitorName: '鏉庡洓',
+                    visitDate: '2024-01-14',
+                    visitTime: '10:00',
+                    building: 'B鏍?,
+                    room: '202',
+                    status: 'active'
+                },
+                {
+                    id: 3,
+                    visitorName: '鐜嬩簲',
+                    visitDate: '2024-01-13',
+                    visitTime: '16:45',
+                    building: 'C鏍?,
+                    room: '303',
+                    status: 'expired'
+                }
+            ];
+
+            // 娓叉煋璁垮鍒楄〃
+            renderVisitorList(visitors);
+        }
+
+        // 娓叉煋璁垮鍒楄〃
+        function renderVisitorList(visitors) {
+            var visitorList = document.getElementById('visitorList');
+            visitorList.innerHTML = '';
+
+            visitors.forEach(function(visitor) {
+                var visitorItem = document.createElement('div');
+                visitorItem.className = 'visitor-item';
+
+                var statusText = visitor.status === 'active' ? '鏈夋晥' : '宸茶繃鏈?;
+                var statusClass = visitor.status === 'active' ? 'active' : 'expired';
+
+                visitorItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6>${visitor.visitorName}</h6>
+                            <p class="mb-1">${visitor.visitDate} ${visitor.visitTime} | ${visitor.building} ${visitor.room}</p>
+                        </div>
+                        <span class="visitor-status ${statusClass}">${statusText}</span>
+                    </div>
+                `;
+
+                visitorList.appendChild(visitorItem);
+            });
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,206 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鍦ㄧ嚎鎶ヤ慨</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group label {
+            font-weight: bold;
+        }
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .preview-item {
+            position: relative;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .preview-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .remove-image {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .error-message {
+            color: #ff4444;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <h2 class="form-title">鍦ㄧ嚎鎶ヤ慨</h2>
+            
+            <form id="repairForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="repairCategory">鎶ヤ慨绫诲瀷</label>
+                    <select class="form-control" id="repairCategory" name="category" required>
+                        <option value="">璇烽€夋嫨鎶ヤ慨绫诲瀷</option>
+                        <option value="姘寸數鏁呴殰">姘寸數鏁呴殰</option>
+                        <option value="瀹剁數缁翠慨">瀹剁數缁翠慨</option>
+                        <option value="瀹跺叿缁翠慨">瀹跺叿缁翠慨</option>
+                        <option value="闂ㄧ獥缁翠慨">闂ㄧ獥缁翠慨</option>
+                        <option value="鍏朵粬">鍏朵粬</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairTitle">鎶ヤ慨鏍囬</label>
+                    <input type="text" class="form-control" id="repairTitle" name="title" placeholder="璇疯緭鍏ユ姤淇爣棰? required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairAddress">璇︾粏鍦板潃</label>
+                    <input type="text" class="form-control" id="repairAddress" name="address" placeholder="璇疯緭鍏ヨ缁嗗湴鍧€" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairContent">鎶ヤ慨鎻忚堪</label>
+                    <textarea class="form-control" id="repairContent" name="content" rows="5" placeholder="璇疯缁嗘弿杩版晠闅滄儏鍐? required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairImages">鏁呴殰鍥剧墖锛堟渶澶?寮狅級</label>
+                    <input type="file" id="repairImages" name="images" accept="image/jpeg,image/png" multiple>
+                    <div class="image-preview" id="imagePreview"></div>
+                    <p class="help-block">鏀寔jpg銆乸ng鏍煎紡锛屽崟寮犱笉瓒呰繃5MB锛屾渶澶氫笂浼?寮?/p>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">鎻愪氦鎶ヤ慨</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 鍥剧墖棰勮鍔熻兘
+            $('#repairImages').change(function(e) {
+                var files = e.target.files;
+                var previewContainer = $('#imagePreview');
+                previewContainer.empty();
+                
+                // 闄愬埗鏈€澶?寮犲浘鐗?                if (files.length > 3) {
+                    alert('鏈€澶氬彧鑳戒笂浼?寮犲浘鐗?);
+                    this.value = '';
+                    return;
+                }
+                
+                // 棰勮鍥剧墖
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    
+                    // 楠岃瘉鏂囦欢澶у皬
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('姣忓紶鍥剧墖澶у皬涓嶈兘瓒呰繃5MB');
+                        this.value = '';
+                        previewContainer.empty();
+                        return;
+                    }
+                    
+                    // 楠岃瘉鏂囦欢鏍煎紡
+                    if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
+                        alert('鍙敮鎸乯pg銆乸ng鏍煎紡鐨勫浘鐗?);
+                        this.value = '';
+                        previewContainer.empty();
+                        return;
+                    }
+                    
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        var previewItem = $('<div class="preview-item"></div>');
+                        var img = $('<img src="' + e.target.result + '">');
+                        var removeBtn = $('<button type="button" class="remove-image">脳</button>');
+                        
+                        removeBtn.click(function() {
+                            previewItem.remove();
+                            // 閲嶇疆file input锛岄渶瑕侀噸鏂伴€夋嫨鎵€鏈夊浘鐗?                            $('#repairImages').val('');
+                        });
+                        
+                        previewItem.append(img);
+                        previewItem.append(removeBtn);
+                        previewContainer.append(previewItem);
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // 琛ㄥ崟鎻愪氦澶勭悊
+            $('#repairForm').submit(function(e) {
+                e.preventDefault();
+                
+                // 鑾峰彇JWT token
+                var token = localStorage.getItem('token');
+                if (!token) {
+                    alert('璇峰厛鐧诲綍');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                var formData = new FormData(this);
+                
+                $.ajax({
+                    url: '/SmartCommunityServicePlatform/api/repairs',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    success: function(response) {
+                        if (response.code === 200) {
+                            // 璺宠浆鍒版姤淇鎯呴〉
+                            window.location.href = 'repair_detail.html?id=' + response.data;
+                        } else {
+                            alert('鎶ヤ慨鎻愪氦澶辫触: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('璇锋眰澶辫触:', error);
+                        alert('缃戠粶閿欒锛岃绋嶅悗閲嶈瘯');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

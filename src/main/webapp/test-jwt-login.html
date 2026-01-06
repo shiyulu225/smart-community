@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT登录测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 3px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+        input { padding: 8px; margin: 5px; }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="js/api-helper.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>JWT登录流程测试</h1>
+        
+        <!-- 1. 登录测试 -->
+        <div class="section">
+            <h2>1. 登录测试</h2>
+            <input type="text" id="username" placeholder="用户名" value="testadmin">
+            <input type="password" id="password" placeholder="密码" value="testadmin123">
+            <button onclick="testLogin()">执行登录</button>
+            <div id="loginResult" class="result"></div>
+        </div>
+        
+        <!-- 2. 检查localStorage -->
+        <div class="section">
+            <h2>2. 检查localStorage</h2>
+            <button onclick="checkLocalStorage()">检查localStorage</button>
+            <div id="localStorageResult" class="result"></div>
+        </div>
+        
+        <!-- 3. 测试API请求 -->
+        <div class="section">
+            <h2>3. 测试API请求（需要token）</h2>
+            <button onclick="testApiRequest()">测试用户信息API</button>
+            <div id="apiResult" class="result"></div>
+        </div>
+        
+        <!-- 4. 直接测试token验证 -->
+        <div class="section">
+            <h2>4. 直接测试token验证</h2>
+            <input type="text" id="tokenInput" placeholder="输入token">
+            <button onclick="testTokenValidation()">验证token</button>
+            <div id="tokenResult" class="result"></div>
+        </div>
+        
+        <!-- 5. 清除localStorage -->
+        <div class="section">
+            <h2>5. 清除localStorage</h2>
+            <button onclick="clearLocalStorage()">清除localStorage</button>
+            <div id="clearResult" class="result"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 测试登录
+        function testLogin() {
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+            var resultDiv = document.getElementById('loginResult');
+            
+            resultDiv.innerHTML = '<div class="info">正在发送登录请求...</div>';
+            
+            ApiHelper.ajax({
+                url: ApiHelper.getUrl('/users/login'),
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ username: username, password: password }),
+                success: function(response) {
+                    console.log('登录响应:', response);
+                    if (response.code === 200) {
+                        resultDiv.innerHTML = '<div class="success">登录成功！<br>Token: ' + response.data.token.substring(0, 30) + '...</div>';
+                        document.getElementById('tokenInput').value = response.data.token;
+                    } else {
+                        resultDiv.innerHTML = '<div class="error">登录失败: ' + response.message + '</div>';
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('登录错误:', xhr, status, error);
+                    resultDiv.innerHTML = '<div class="error">登录请求失败: ' + error + '</div>';
+                }
+            });
+        }
+        
+        // 检查localStorage
+        function checkLocalStorage() {
+            var resultDiv = document.getElementById('localStorageResult');
+            var token = localStorage.getItem('token');
+            var userInfo = localStorage.getItem('userInfo');
+            
+            var html = '<h3>localStorage内容:</h3>';
+            html += '<p><strong>Token:</strong> ' + (token ? token.substring(0, 30) + '...' : '不存在') + '</p>';
+            html += '<p><strong>用户信息:</strong> ' + (userInfo ? JSON.parse(userInfo).username + ' (角色: ' + JSON.parse(userInfo).role + ')' : '不存在') + '</p>';
+            
+            resultDiv.innerHTML = '<div class="info">' + html + '</div>';
+        }
+        
+        // 测试API请求
+        function testApiRequest() {
+            var resultDiv = document.getElementById('apiResult');
+            
+            resultDiv.innerHTML = '<div class="info">正在发送API请求...</div>';
+            
+            ApiHelper.ajax({
+                url: ApiHelper.getUrl('/users/me'),
+                type: 'GET',
+                success: function(response) {
+                    console.log('API响应:', response);
+                    if (response.code === 200) {
+                        resultDiv.innerHTML = '<div class="success">API请求成功！<br>用户名: ' + response.data.username + '</div>';
+                    } else {
+                        resultDiv.innerHTML = '<div class="error">API请求失败: ' + response.message + '</div>';
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('API错误:', xhr, status, error);
+                    resultDiv.innerHTML = '<div class="error">API请求失败: ' + error + '</div>';
+                }
+            });
+        }
+        
+        // 测试token验证
+        function testTokenValidation() {
+            var token = document.getElementById('tokenInput').value;
+            var resultDiv = document.getElementById('tokenResult');
+            
+            if (!token) {
+                resultDiv.innerHTML = '<div class="error">请输入token</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="info">正在验证token...</div>';
+            
+            // 发送token到服务器进行验证
+            ApiHelper.ajax({
+                url: '/SmartCommunityServicePlatform/api/token/validate',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ token: token }),
+                success: function(response) {
+                    console.log('token验证响应:', response);
+                    if (response.code === 200) {
+                        resultDiv.innerHTML = '<div class="success">Token验证成功！</div>';
+                    } else {
+                        resultDiv.innerHTML = '<div class="error">Token验证失败: ' + response.message + '</div>';
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('token验证错误:', xhr, status, error);
+                    resultDiv.innerHTML = '<div class="error">Token验证请求失败: ' + error + '</div>';
+                }
+            });
+        }
+        
+        // 清除localStorage
+        function clearLocalStorage() {
+            var resultDiv = document.getElementById('clearResult');
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            resultDiv.innerHTML = '<div class="success">已清除localStorage中的认证信息</div>';
+        }
+        
+        // 页面加载时自动初始化ApiHelper
+        document.addEventListener('DOMContentLoaded', function() {
+            ApiHelper.init();
+            checkLocalStorage(); // 页面加载时自动检查localStorage
+        });
+    </script>
+</body>
+</html>

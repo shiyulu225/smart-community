@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录和工单列表</title>
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .container {
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .result {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .step {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>测试登录和工单列表加载</h1>
+    
+    <div class="container">
+        <h2>步骤1: 登录</h2>
+        <div class="step">
+            <button onclick="loginTest()">点击登录</button>
+            <div id="login-result" class="result">等待登录...</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>步骤2: 检查localStorage</h2>
+        <div class="step">
+            <button onclick="checkLocalStorage()">检查localStorage</button>
+            <div id="localstorage-result" class="result">等待检查...</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>步骤3: 加载工单列表</h2>
+        <div class="step">
+            <button onclick="loadWorkOrdersTest()">加载工单列表</button>
+            <div id="workorders-result" class="result">等待加载...</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>步骤4: 模拟渲染工单列表</h2>
+        <div class="step">
+            <table class="table" id="test-workorders-table">
+                <thead>
+                    <tr>
+                        <th>工单编号</th>
+                        <th>住户信息</th>
+                        <th>维修内容</th>
+                        <th>联系电话</th>
+                        <th>提交时间</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody id="test-workorders-body">
+                    <tr>
+                        <td colspan="6" style="text-align: center;">等待渲染...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        // 测试登录
+        function loginTest() {
+            var loginData = {
+                "username": "service001",
+                "password": "123456"
+            };
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/users/login',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(loginData),
+                success: function(response) {
+                    console.log('登录成功:', response);
+                    $('#login-result').text(JSON.stringify(response, null, 2));
+                    
+                    // 保存到localStorage
+                    if (response.data && response.data.token) {
+                        localStorage.setItem('token', response.data.token);
+                    }
+                    if (response.data && response.data.user) {
+                        localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('登录失败:', error);
+                    $('#login-result').text('登录失败: ' + error + '\n状态码: ' + xhr.status + '\n响应: ' + xhr.responseText);
+                }
+            });
+        }
+        
+        // 检查localStorage
+        function checkLocalStorage() {
+            var token = localStorage.getItem('token');
+            var userInfo = localStorage.getItem('userInfo');
+            
+            var result = {
+                'token': token,
+                'userInfo': userInfo ? JSON.parse(userInfo) : null
+            };
+            
+            $('#localstorage-result').text(JSON.stringify(result, null, 2));
+        }
+        
+        // 测试加载工单列表
+        function loadWorkOrdersTest() {
+            // 先检查登录状态
+            if (!ApiHelper.checkLogin()) {
+                $('#workorders-result').text('请先登录');
+                return;
+            }
+            
+            // 调用API获取工单数据
+            var apiUrl = ApiHelper.getUrl('/repairs/assigned');
+            console.log('API URL:', apiUrl);
+            
+            ApiHelper.ajax({
+                url: apiUrl,
+                type: 'GET',
+                success: function(response) {
+                    console.log('获取工单成功:', response);
+                    $('#workorders-result').text(JSON.stringify(response, null, 2));
+                    
+                    // 模拟渲染
+                    if (response && response.code === 200 && response.data && Array.isArray(response.data.list)) {
+                        renderWorkOrders(response.data.list);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('获取工单失败:', error);
+                    $('#workorders-result').text('获取工单失败: ' + error + '\n状态码: ' + xhr.status + '\n响应: ' + xhr.responseText);
+                }
+            });
+        }
+        
+        // 模拟渲染工单列表
+        function renderWorkOrders(workOrders) {
+            var tbody = document.getElementById('test-workorders-body');
+            tbody.innerHTML = '';
+            
+            if (workOrders.length === 0) {
+                var emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = '<td colspan="6" style="text-align: center;">暂无工单数据</td>';
+                tbody.appendChild(emptyRow);
+                return;
+            }
+            
+            workOrders.forEach(function(order) {
+                // 转换状态值为前端使用的字符串格式
+                var statusMap = {
+                    0: 'pending',
+                    1: 'processing',
+                    2: 'completed',
+                    3: 'canceled'
+                };
+                
+                // 格式化提交时间
+                var submitTimeStr = '';
+                if (order.submitTime) {
+                    if (typeof order.submitTime === 'string') {
+                        submitTimeStr = order.submitTime;
+                    } else if (order.submitTime instanceof Date) {
+                        submitTimeStr = order.submitTime.toLocaleString('zh-CN');
+                    } else {
+                        try {
+                            var date = new Date(order.submitTime);
+                            submitTimeStr = date.toLocaleString('zh-CN');
+                        } catch (e) {
+                            console.error('日期格式化错误:', e);
+                            submitTimeStr = String(order.submitTime);
+                        }
+                    }
+                }
+                
+                var statusText = {
+                    'pending': '待处理',
+                    'processing': '处理中',
+                    'completed': '已完成',
+                    'canceled': '已取消'
+                };
+                
+                var row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.id || ''}</td>
+                    <td>${order.residentName || ''}</td>
+                    <td>${order.content || ''}</td>
+                    <td>${order.residentPhone || ''}</td>
+                    <td>${submitTimeStr || ''}</td>
+                    <td>${statusText[statusMap[order.status]] || order.status}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // 页面加载完成后检查登录状态
+        $(document).ready(function() {
+            console.log('测试页面加载完成');
+            checkLocalStorage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鎶€鑳借鎯?- 鎶€鑳戒氦鎹?/title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .detail-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .skill-image {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .skill-name {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .skill-type {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0d6efd;
+            background-color: #e7f1ff;
+            padding: 5px 15px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .skill-info {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-label {
+            font-weight: 600;
+            min-width: 120px;
+        }
+        .skill-description {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        .requirements-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .contact-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .back-btn {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <button class="btn btn-secondary back-btn" onclick="goBack()">杩斿洖鍒楄〃</button>
+        
+        <div class="detail-container">
+            <div class="row">
+                <!-- 鎶€鑳藉浘鐗?-->
+                <div class="col-md-6">
+                    <img id="skillImage" src="" alt="鎶€鑳藉浘鐗? class="skill-image">
+                </div>
+                
+                <!-- 鎶€鑳戒俊鎭?-->
+                <div class="col-md-6">
+                    <h1 class="skill-name" id="skillName"></h1>
+                    <div class="skill-type" id="skillType"></div>
+                    
+                    <div class="skill-info">
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="info-label">鍙戝竷鑰?</span>
+                            <span id="skillPublisher"></span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="info-label">鍙戝竷鏃堕棿:</span>
+                            <span id="skillCreateTime"></span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="info-label">鐘舵€?</span>
+                            <span id="skillStatus"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- 鏈熸湜浜ゆ崲 -->
+                    <div class="requirements-section">
+                        <h4>鏈熸湜浜ゆ崲</h4>
+                        <p id="skillRequirements"></p>
+                    </div>
+                    
+                    <!-- 鑱旂郴鏂瑰紡 -->
+                    <div class="contact-section">
+                        <h4>鑱旂郴鏂瑰紡</h4>
+                        <p id="skillContact"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 鎶€鑳芥弿杩?-->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3>鎶€鑳芥弿杩?/h3>
+                    <div class="skill-description" id="skillDescription"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let skillId;
+        
+        // 椤甸潰鍔犺浇瀹屾垚鍚庤幏鍙栨妧鑳絀D骞跺姞杞借鎯?        $(document).ready(function() {
+            // 浠嶶RL鍙傛暟涓幏鍙栨妧鑳絀D
+            const urlParams = new URLSearchParams(window.location.search);
+            skillId = urlParams.get('id');
+            
+            if (!skillId) {
+                alert('鎶€鑳絀D涓嶅瓨鍦?);
+                goBack();
+                return;
+            }
+            
+            // 鍔犺浇鎶€鑳借鎯?            loadSkillDetail();
+        });
+        
+        // 鍔犺浇鎶€鑳借鎯?        function loadSkillDetail() {
+            $.ajax({
+                url: `api/skill-exchanges/${skillId}`,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderSkillDetail(response.data);
+                    } else {
+                        alert('鍔犺浇鎶€鑳借鎯呭け璐? ' + response.message);
+                        goBack();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍔犺浇鎶€鑳借鎯呭け璐? ' + error);
+                    goBack();
+                }
+            });
+        }
+        
+        // 娓叉煋鎶€鑳借鎯?        function renderSkillDetail(skill) {
+            // 璁剧疆椤甸潰鏍囬
+            document.title = `${skill.skillName} - 鎶€鑳戒氦鎹;
+            
+            // 瑙ｆ瀽鐘舵€?            let statusHtml = '';
+            switch(skill.status) {
+                case 0:
+                    statusHtml = '<span class="badge bg-success">鍙氦鎹?/span>';
+                    break;
+                case 1:
+                    statusHtml = '<span class="badge bg-warning">浜ゆ崲涓?/span>';
+                    break;
+                case 2:
+                    statusHtml = '<span class="badge bg-secondary">宸插畬鎴?/span>';
+                    break;
+                default:
+                    statusHtml = '<span class="badge bg-danger">鏈煡鐘舵€?/span>';
+            }
+            
+            // 濉厖鎶€鑳戒俊鎭?            $('#skillName').text(skill.skillName);
+            $('#skillType').text(skill.skillType);
+            $('#skillPublisher').text(`鐢ㄦ埛${skill.userId}`);
+            $('#skillCreateTime').text(formatDate(skill.createTime));
+            $('#skillStatus').html(statusHtml);
+            $('#skillRequirements').text(skill.requirements);
+            $('#skillDescription').text(skill.skillDescription);
+            $('#skillContact').text(skill.contactInfo);
+            $('#skillImage').attr('src', skill.images ? skill.images.split(',')[0] : 'https://via.placeholder.com/600x400');
+        }
+        
+        // 杩斿洖鎶€鑳藉垪琛?        function goBack() {
+            window.location.href = 'skill_exchange.html';
+        }
+        
+        // 鏍煎紡鍖栨棩鏈?        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
+
+

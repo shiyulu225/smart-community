@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>停车位管理 - 智慧社区服务平台</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/bootstrap.bundle.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        .table th,
+        .table td {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mt-5 text-center">智慧社区服务平台 - 停车位管理</h1>
+        
+        <!-- 导航菜单 -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-danger mt-3">
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">后台首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="residents.html">住户管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="work-orders.html">维修工单处理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="property-fees.html">物业费管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="announcements.html">公告管理</a>
+                    </li>
+                    <li class="nav-item active">
+                        <a class="nav-link" href="carparks.html">停车位管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="visitors.html">访客登记</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/SmartCommunityServicePlatform/profile.html">个人中心</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- 停车位管理功能区 -->
+        <div class="row mt-5">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="card-title">停车位列表</h5>
+                            </div>
+                            <div class="col-md-6 text-right">
+                                <button class="btn btn-danger" data-toggle="modal" data-target="#addCarParkModal">添加停车位</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- 搜索和筛选 -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <input type="text" id="searchInput" class="form-control" placeholder="搜索停车位编号">
+                            </div>
+                            <div class="col-md-3">
+                                <select id="statusSelect" class="form-control">
+                                    <option value="">全部状态</option>
+                                    <option value="0">空闲</option>
+                                    <option value="1">已占用</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button id="searchBtn" class="btn btn-primary btn-block">搜索</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 停车位列表 -->
+                        <table class="table table-bordered table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>序号</th>
+                                    <th>停车位编号</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="carParksTableBody">
+                                <!-- 停车位数据将通过JavaScript动态加载 -->
+                            </tbody>
+                        </table>
+                        
+                        <!-- 分页 -->
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item disabled">
+                                    <a class="page-link" href="#" tabindex="-1">上一页</a>
+                                </li>
+                                <li class="page-item active">
+                                    <a class="page-link" href="#">1</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">2</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">3</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">下一页</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 添加停车位模态框 -->
+        <div class="modal fade" id="addCarParkModal" tabindex="-1" role="dialog" aria-labelledby="addCarParkModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addCarParkModalLabel">添加停车位</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="addCarParkForm">
+                            <div class="form-group">
+                                <label for="carParkNumber">停车位编号</label>
+                                <input type="text" class="form-control" id="carParkNumber" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="carParkStatus">状态</label>
+                                <select class="form-control" id="carParkStatus" required>
+                                    <option value="0">空闲</option>
+                                    <option value="1">已占用</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="carParkRemark">备注</label>
+                                <textarea class="form-control" id="carParkRemark" rows="3"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary" id="saveCarParkBtn">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 编辑停车位模态框 -->
+        <div class="modal fade" id="editCarParkModal" tabindex="-1" role="dialog" aria-labelledby="editCarParkModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editCarParkModalLabel">编辑停车位</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editCarParkForm">
+                            <input type="hidden" id="editCarParkId">
+                            <div class="form-group">
+                                <label for="editCarParkNumber">停车位编号</label>
+                                <input type="text" class="form-control" id="editCarParkNumber" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCarParkStatus">状态</label>
+                                <select class="form-control" id="editCarParkStatus" required>
+                                    <option value="0">空闲</option>
+                                    <option value="1">已占用</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCarParkRemark">备注</label>
+                                <textarea class="form-control" id="editCarParkRemark" rows="3"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary" id="updateCarParkBtn">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        $(document).ready(function() {
+            // 页面加载时先检查登录状态
+            if (!ApiHelper.isLoggedIn()) {
+                ApiHelper.checkLogin();
+                return;
+            }
+            
+            // 加载停车位数据
+            loadCarParks();
+            
+            // 搜索按钮点击事件
+            $('#searchBtn').click(function() {
+                loadCarParks();
+            });
+            
+            // 回车键搜索
+            $('#searchInput').keypress(function(e) {
+                if (e.which === 13) {
+                    loadCarParks();
+                }
+            });
+            
+            // 保存停车位按钮点击事件
+            $('#saveCarParkBtn').click(function() {
+                // 获取表单数据
+                const number = $('#carParkNumber').val();
+                const status = parseInt($('#carParkStatus').val());
+                const remark = $('#carParkRemark').val();
+                
+                // 验证表单数据
+                if (!number) {
+                    alert('请填写停车位编号');
+                    return;
+                }
+                
+                // 构建请求数据
+                const carParkData = {
+                    number: number,
+                    status: status,
+                    remark: remark
+                };
+                
+                // 发送API请求
+                ApiHelper.ajax({
+                    url: ApiHelper.getUrl('/carparks'),
+                    type: 'POST',
+                    data: JSON.stringify(carParkData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        alert('停车位添加成功');
+                        $('#addCarParkModal').modal('hide');
+                        loadCarParks();
+                        // 重置表单
+                        $('#addCarParkForm')[0].reset();
+                    },
+                    error: function(xhr, status, error) {
+                        const errorMsg = xhr.responseJSON?.message || '停车位添加失败，请稍后重试';
+                        alert('添加失败：' + errorMsg);
+                    }
+                });
+            });
+            
+            // 更新停车位按钮点击事件
+            $('#updateCarParkBtn').click(function() {
+                // 获取表单数据
+                const id = $('#editCarParkId').val();
+                const number = $('#editCarParkNumber').val();
+                const status = parseInt($('#editCarParkStatus').val());
+                const remark = $('#editCarParkRemark').val();
+                
+                // 验证表单数据
+                if (!id || !number) {
+                    alert('请填写完整的停车位信息');
+                    return;
+                }
+                
+                // 构建请求数据
+                const carParkData = {
+                    number: number,
+                    status: status,
+                    remark: remark
+                };
+                
+                // 发送API请求
+                ApiHelper.ajax({
+                    url: ApiHelper.getUrl('/carparks/' + id),
+                    type: 'PUT',
+                    data: JSON.stringify(carParkData),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        alert('停车位更新成功');
+                        $('#editCarParkModal').modal('hide');
+                        loadCarParks();
+                    },
+                    error: function(xhr, status, error) {
+                        const errorMsg = xhr.responseJSON?.message || '停车位更新失败，请稍后重试';
+                        alert('更新失败：' + errorMsg);
+                    }
+                });
+            });
+            
+            // 编辑按钮点击事件（使用事件委托）
+            $(document).on('click', '.edit-btn', function() {
+                const carParkId = $(this).data('id');
+                showCarParkDetail(carParkId);
+            });
+            
+            // 删除停车位按钮点击事件（使用事件委托）
+            $(document).on('click', '.delete-btn', function() {
+                const carParkId = $(this).data('id');
+                if (confirm('确定要删除这个停车位吗？')) {
+                    // 发送API请求删除停车位
+                    ApiHelper.ajax({
+                        url: ApiHelper.getUrl('/carparks/' + carParkId),
+                        type: 'DELETE',
+                        success: function(response) {
+                            alert('停车位删除成功');
+                            loadCarParks();
+                        },
+                        error: function(xhr, status, error) {
+                            const errorMsg = xhr.responseJSON?.message || '停车位删除失败，请稍后重试';
+                            alert('删除失败：' + errorMsg);
+                        }
+                    });
+                }
+            });
+        });
+        
+        function loadCarParks() {
+            const searchKey = $('#searchInput').val();
+            const status = $('#statusSelect').val();
+            
+            // 构建查询参数
+            const params = {};
+            if (searchKey) {
+                params.number = searchKey;
+            }
+            if (status !== '') {
+                params.status = status;
+            }
+            
+            // 发送API请求获取停车位列表
+            ApiHelper.ajax({
+                url: ApiHelper.getUrl('/carparks'),
+                type: 'GET',
+                data: params,
+                success: function(response) {
+                    // 从响应中获取数据
+                    let carParks = response.data || [];
+                    
+                    // 渲染表格
+                    const tableBody = $('#carParksTableBody');
+                    tableBody.empty();
+                    
+                    carParks.forEach((item, index) => {
+                        // 转换状态显示
+                        const statusText = item.status === 0 ? '空闲' : '已占用';
+                        const statusClass = item.status === 0 ? 'badge-success' : 'badge-danger';
+                        
+                        // 格式化日期
+                        const formattedDate = item.createTime ? new Date(item.createTime).toLocaleString() : '';
+                        
+                        const row = $('<tr></tr>');
+                        row.append(`<td>${index + 1}</td>`);
+                        row.append(`<td>${item.number}</td>`);
+                        row.append(`<td><span class="badge ${statusClass}">${statusText}</span></td>`);
+                        row.append(`<td>${formattedDate}</td>`);
+                        row.append(`<td>
+                            <button class="btn btn-sm btn-primary edit-btn" data-id="${item.id}">编辑</button>
+                            <button class="btn btn-sm btn-danger delete-btn" data-id="${item.id}">删除</button>
+                        </td>`);
+                        tableBody.append(row);
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('获取停车位列表失败:', error);
+                    const errorMsg = xhr.responseJSON?.message || '获取停车位列表失败，请稍后重试';
+                    alert('获取停车位列表失败: ' + xhr.status + ' - ' + errorMsg);
+                }
+            });
+        }
+        
+        function showCarParkDetail(carParkId) {
+            // 发送API请求获取停车位详情
+            ApiHelper.ajax({
+                url: ApiHelper.getUrl('/carparks/' + carParkId),
+                type: 'GET',
+                success: function(response) {
+                    const carPark = response.data;
+                    if (carPark) {
+                        $('#editCarParkId').val(carPark.id);
+                        $('#editCarParkNumber').val(carPark.number);
+                        $('#editCarParkStatus').val(carPark.status);
+                        $('#editCarParkRemark').val(carPark.remark || '');
+                        $('#editCarParkModal').modal('show');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    const errorMsg = xhr.responseJSON?.message || '获取停车位详情失败，请稍后重试';
+                    alert('获取停车位详情失败: ' + errorMsg);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

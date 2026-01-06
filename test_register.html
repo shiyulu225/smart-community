@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试注册功能</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>测试注册功能</h1>
+    <button id="testBtn">发送注册请求</button>
+    <div id="result"></div>
+
+    <script>
+        $('#testBtn').click(function() {
+            var formData = {
+                username: "testuserjs",
+                password: "12345678",
+                confirmPassword: "12345678",
+                phone: "13900139002",
+                email: null,
+                name: "JS测试用户",
+                role: "1",
+                building: "1栋",
+                unit: "1单元",
+                room: "101"
+            };
+
+            console.log("发送的数据:", formData);
+
+            $.ajax({
+                url: "http://localhost:8083/SmartCommunityServicePlatform/api/users/register",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    $('#result').html("成功: " + JSON.stringify(response));
+                },
+                error: function(xhr, status, error) {
+                    $('#result').html("错误: " + xhr.responseText);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

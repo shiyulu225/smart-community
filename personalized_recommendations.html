@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>涓€у寲鎺ㄨ崘 - 鏅烘収绀惧尯鏈嶅姟骞冲彴</title>
+    <!-- Bootstrap CSS -->
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 鑷畾涔夋牱寮?-->
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        .recommendation-card {
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .recommendation-type {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        .type-activity {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        .type-service {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+        .type-event {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+        .score-bar {
+            width: 100px;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        .score-fill {
+            height: 100%;
+            background-color: #4caf50;
+            border-radius: 4px;
+        }
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 瀵艰埅鏍?-->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">鏅烘収绀惧尯鏈嶅姟骞冲彴</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">棣栭〉</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            绀惧尯鏈嶅姟
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="repair_form.html">鏅鸿兘鎶ヤ慨</a></li>
+                            <li><a class="dropdown-item" href="property_fee.html">鐗╀笟璐圭即绾?/a></li>
+                            <li><a class="dropdown-item" href="parking_management.html">鍋滆溅浣嶇鐞?/a></li>
+                            <li><a class="dropdown-item" href="visitor_registration.html">璁垮鐧昏</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            绀惧尯浜掑姩
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="neighborhood_circle.html">閭婚噷鍦?/a></li>
+                            <li><a class="dropdown-item" href="second_hand.html">浜屾墜甯傚満</a></li>
+                            <li><a class="dropdown-item" href="skill_exchange.html">鎶€鑳戒氦鎹?/a></li>
+                            <li><a class="dropdown-item" href="lost_and_found.html">澶辩墿鎷涢</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="activity.html">娲诲姩缁勭粐</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            鏅鸿兘閫氱煡
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="message_center.html">娑堟伅涓績</a></li>
+                            <li><a class="dropdown-item" href="property_emergency_notification.html">绱ф€ラ€氱煡鍙戝竷</a></li>
+                            <li><a class="dropdown-item active" href="personalized_recommendations.html">涓€у寲鎺ㄨ崘</a></li>
+                            <li><a class="dropdown-item" href="weather_reminder.html">澶╂皵鎻愰啋</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">涓汉涓績</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html">鐧诲綍</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="register.html">娉ㄥ唽</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 涓昏鍐呭鍖哄煙 -->
+    <div class="container mt-4">
+        <h2>涓€у寲鎺ㄨ崘</h2>
+        <p>根据您的使用习惯和兴趣，为您推荐相关内容</p>
+
+        <!-- 筛选区域 -->
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="type-filter" class="form-label">推荐类型</label>
+                    <select id="type-filter" class="form-select">
+                        <option value="all">全部类型</option>
+                        <option value="1">社区活动</option>
+                        <option value="2">社区服务</option>
+                        <option value="3">社区事件</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="sort-filter" class="form-label">排序方式</label>
+                    <select id="sort-filter" class="form-select">
+                        <option value="score">推荐指数</option>
+                        <option value="date">时间</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="refresh-btn" class="form-label d-block">刷新推荐</label>
+                    <button id="refresh-btn" class="btn btn-primary">刷新</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 推荐内容区域 -->
+        <div id="recommendation-container" class="row">
+            <!-- 推荐内容将通过AJAX动态加载 -->
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">加载中...</span>
+                </div>
+                <p class="mt-3">正在加载推荐内容...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // 页面加载时加载推荐内容
+            loadRecommendations();
+
+            // 刷新按钮点击事件
+            $('#refresh-btn').click(function() {
+                loadRecommendations();
+            });
+
+            // 筛选条件改变事件
+            $('#type-filter, #sort-filter').change(function() {
+                loadRecommendations();
+            });
+        });
+
+        // 加载推荐内容
+        function loadRecommendations() {
+            const typeFilter = $('#type-filter').val();
+            const sortFilter = $('#sort-filter').val();
+            
+            $.ajax({
+                url: '/SmartCommunityServicePlatform/api/recommendations',
+                type: 'GET',
+                data: {
+                    type: typeFilter === 'all' ? '' : typeFilter,
+                    sort: sortFilter
+                },
+                dataType: 'json',
+                beforeSend: function() {
+                    $('#recommendation-container').html('<div class="col-12 text-center py-5"><div class="spinner-border" role="status"><span class="visually-hidden">加载中...</span></div><p class="mt-3">正在加载推荐内容...</p></div>');
+                },
+                success: function(recommendations) {
+                    renderRecommendations(recommendations);
+                },
+                error: function(error) {
+                    console.error('加载推荐内容失败:', error);
+                    $('#recommendation-container').html('<div class="col-12 text-center py-5 text-danger">加载推荐内容失败</div>');
+                }
+            });
+        }
+
+        // 渲染推荐内容
+        function renderRecommendations(recommendations) {
+            const container = $('#recommendation-container');
+            container.empty();
+
+            if (recommendations.length === 0) {
+                container.html('<div class="col-12 text-center py-5">暂无推荐内容</div>');
+                return;
+            }
+
+            recommendations.forEach(function(recommendation) {
+                const card = createRecommendationCard(recommendation);
+                container.append(card);
+            });
+        }
+
+        // 创建推荐卡片
+        function createRecommendationCard(recommendation) {
+            const typeLabels = {
+                '1': { name: '社区活动', class: 'type-activity' },
+                '2': { name: '社区服务', class: 'type-service' },
+                '3': { name: '社区事件', class: 'type-event' }
+            };
+            const type = typeLabels[recommendation.type] || { name: '其他', class: '' };
+            const scorePercent = Math.round(recommendation.score * 10);
+
+            return `<div class="col-md-4 mb-4">
+                        <div class="card recommendation-card">
+                            <div class="card-body">
+                                <span class="recommendation-type ${type.class}">${type.name}</span>
+                                <h5 class="card-title">${recommendation.title}</h5>
+                                <p class="card-text">${recommendation.description}</p>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <small>推荐指数</small>
+                                        <small>${recommendation.score.toFixed(1)}/10</small>
+                                    </div>
+                                    <div class="score-bar">
+                                        <div class="score-fill" style="width: ${scorePercent}%"></div>
+                                    </div>
+                                </div>
+                                <small class="text-muted">推荐时间: ${new Date(recommendation.recommendTime).toLocaleString('zh-CN')}</small>
+                                <div class="mt-3">
+                                    <a href="${recommendation.targetUrl}" class="btn btn-primary btn-sm">查看详情</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录流程</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>测试登录流程</h1>
+        
+        <div class="mt-3">
+            <h3>当前localStorage状态：</h3>
+            <div id="localStorageStatus"></div>
+        </div>
+        
+        <div class="mt-3">
+            <h3>测试操作：</h3>
+            <button class="btn btn-primary mr-2" onclick="testLoginStatus()">检查登录状态</button>
+            <button class="btn btn-secondary mr-2" onclick="simulateLogin()">模拟物业管理员登录</button>
+            <button class="btn btn-danger mr-2" onclick="clearLogin()">清除登录信息</button>
+            <button class="btn btn-info" onclick="goToResidentsPage()">跳转到住户管理页面</button>
+        </div>
+        
+        <div class="mt-3">
+            <h3>操作日志：</h3>
+            <div id="log" style="height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px;"></div>
+        </div>
+    </div>
+    
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<p>[${timestamp}] ${message}</p>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function updateLocalStorageStatus() {
+            const statusDiv = document.getElementById('localStorageStatus');
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+            
+            statusDiv.innerHTML = `
+                <p>Token: ${token ? '存在' : '不存在'}</p>
+                <p>User Info: ${userInfo ? '存在' : '不存在'}</p>
+                ${userInfo ? `<p>User Role: ${JSON.parse(userInfo).role}</p>` : ''}
+            `;
+        }
+        
+        function testLoginStatus() {
+            log('检查登录状态...');
+            const isLoggedIn = ApiHelper.isLoggedIn();
+            log(`登录状态: ${isLoggedIn ? '已登录' : '未登录'}`);
+            updateLocalStorageStatus();
+        }
+        
+        function simulateLogin() {
+            log('模拟物业管理员登录...');
+            // 模拟登录成功，保存token和userInfo
+            const mockToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJyb2xlIjoyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+            const mockUser = { id: 1, username: 'admin', role: 2, phone: '13800138000' };
+            
+            localStorage.setItem('token', mockToken);
+            localStorage.setItem('userInfo', JSON.stringify(mockUser));
+            
+            log('模拟登录成功，已保存token和userInfo');
+            updateLocalStorageStatus();
+        }
+        
+        function clearLogin() {
+            log('清除登录信息...');
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            log('登录信息已清除');
+            updateLocalStorageStatus();
+        }
+        
+        function goToResidentsPage() {
+            log('跳转到住户管理页面...');
+            window.location.href = '/SmartCommunityServicePlatform/admin/residents.html';
+        }
+        
+        // 页面加载时更新状态
+        $(document).ready(function() {
+            log('页面加载完成');
+            updateLocalStorageStatus();
+        });
+    </script>
+</body>
+</html>

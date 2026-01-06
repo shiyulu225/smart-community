@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>二维码测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .qr-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .qr-image {
+            border: 2px solid #333;
+            padding: 10px;
+            background-color: white;
+        }
+        .url {
+            word-break: break-all;
+            font-family: monospace;
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>二维码测试页面</h1>
+        
+        <div class="qr-section">
+            <h2>活动29的二维码</h2>
+            <p class="url">URL: http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode</p>
+            
+            <img class="qr-image" 
+                 src="http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode" 
+                 alt="活动二维码" 
+                 width="300" 
+                 height="300">
+            
+            <p><strong>如果看到上面的二维码图片，说明功能正常！</strong></p>
+            <p>如果看不到二维码，请截图或告诉我您看到了什么。</p>
+        </div>
+        
+        <div class="qr-section">
+            <h2>测试其他活动</h2>
+            <p>活动30的二维码：</p>
+            <img class="qr-image" 
+                 src="http://localhost:8083/SmartCommunityServicePlatform/api/activities/30/qrcode" 
+                 alt="活动二维码" 
+                 width="300" 
+                 height="300">
+        </div>
+        
+        <div class="qr-section">
+            <h2>直接链接测试</h2>
+            <p><a href="http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode" target="_blank">点击这里直接打开二维码</a></p>
+        </div>
+    </div>
+</body>
+</html>

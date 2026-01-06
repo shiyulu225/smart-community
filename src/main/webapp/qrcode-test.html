@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二维码测试</title>
+</head>
+<body>
+    <h1>二维码测试页面</h1>
+    <p>活动ID: <span id="activityId"></span></p>
+    <p>二维码URL: <span id="qrUrl"></span></p>
+    <div style="margin: 20px;">
+        <img id="qrImage" src="" alt="二维码" style="border: 1px solid #ccc; padding: 10px;">
+    </div>
+    <p id="status"></p>
+    
+    <script>
+        const BASE_URL = 'http://localhost:8083/SmartCommunityServicePlatform';
+        const urlParams = new URLSearchParams(window.location.search);
+        const activityIdParam = urlParams.get('id') || '29';
+        
+        document.getElementById('activityId').textContent = activityIdParam;
+        
+        const qrUrl = `${BASE_URL}/api/activities/${activityIdParam}/qrcode`;
+        document.getElementById('qrUrl').textContent = qrUrl;
+        
+        const qrImage = document.getElementById('qrImage');
+        const status = document.getElementById('status');
+        
+        status.textContent = '正在加载二维码...';
+        
+        qrImage.src = qrUrl;
+        
+        qrImage.onload = function() {
+            status.textContent = '二维码加载成功！';
+            status.style.color = 'green';
+            console.log('二维码加载成功');
+        };
+        
+        qrImage.onerror = function() {
+            status.textContent = '二维码加载失败！';
+            status.style.color = 'red';
+            console.error('二维码加载失败');
+        };
+    </script>
+</body>
+</html>

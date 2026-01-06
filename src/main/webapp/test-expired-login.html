@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录过期功能</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>测试登录过期功能</h1>
+        <div class="mt-4">
+            <button class="btn btn-primary" onclick="testWithExpiredToken()">使用过期Token测试</button>
+            <button class="btn btn-secondary ml-2" onclick="testWithValidToken()">使用有效Token测试</button>
+            <button class="btn btn-danger ml-2" onclick="clearLocalStorage()">清除本地存储</button>
+        </div>
+        <div class="mt-4" id="testResult"></div>
+    </div>
+
+    <script>
+        function testWithExpiredToken() {
+            // 设置一个无效的token
+            localStorage.setItem('token', 'invalid-token-that-will-cause-401');
+            
+            document.getElementById('testResult').innerHTML = '<div class="alert alert-info">正在使用过期Token测试...</div>';
+            
+            // 发送一个API请求，应该会触发401错误
+            ApiHelper.ajax({
+                    url: ApiHelper.getUrl('/users/residents'),
+                    type: 'GET',
+                data: { page: 1, pageSize: 10 },
+                success: function(response) {
+                    document.getElementById('testResult').innerHTML = '<div class="alert alert-success">请求成功，但这可能意味着无效token没有被正确识别</div>';
+                },
+                error: function(xhr) {
+                    // 这里不应该执行，因为401错误会被api-helper.js全局处理
+                    document.getElementById('testResult').innerHTML = '<div class="alert alert-warning">请求失败，但没有被全局错误处理捕获</div>';
+                }
+            });
+        }
+
+        function testWithValidToken() {
+            document.getElementById('testResult').innerHTML = '<div class="alert alert-info">请先登录以获取有效Token</div>';
+            window.location.href = 'login.html';
+        }
+
+        function clearLocalStorage() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            document.getElementById('testResult').innerHTML = '<div class="alert alert-success">本地存储已清除</div>';
+        }
+    </script>
+</body>
+</html>

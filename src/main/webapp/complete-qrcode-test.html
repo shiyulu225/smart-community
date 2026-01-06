@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二维码完整测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        .section {
+            margin: 30px 0;
+            padding: 25px;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+            border-left: 5px solid #667eea;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        .qr-display {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .qr-image {
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: white;
+            max-width: 100%;
+        }
+        .url-box {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            word-break: break-all;
+            border: 1px solid #dee2e6;
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 10px 5px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .btn-green:hover {
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+        .instructions {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #ffc107;
+        }
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 2px solid #c3e6cb;
+            font-weight: bold;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 2px solid #f5c6cb;
+            font-weight: bold;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 2px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 二维码功能完整测试</h1>
+        
+        <div class="info">
+            <strong>服务器状态：</strong>运行中<br>
+            <strong>端口：</strong>8083<br>
+            <strong>应用路径：</strong>/SmartCommunityServicePlatform
+        </div>
+        
+        <div class="instructions">
+            <h2>📋 测试步骤</h2>
+            <ol>
+                <li><strong>方法1：</strong>直接在浏览器地址栏输入下面的URL</li>
+                <li><strong>方法2：</strong>点击页面上的"直接打开"按钮</li>
+                <li><strong>方法3：</strong>查看页面上的二维码图片</li>
+            </ol>
+        </div>
+        
+        <div class="section">
+            <h2>🔍 测试1：直接访问API</h2>
+            <p>在浏览器地址栏中输入以下URL：</p>
+            <div class="url-box">
+                http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode
+            </div>
+            <p>然后按回车键。</p>
+            <p><strong>预期结果：</strong>应该看到二维码图片</p>
+            <a href="http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode" 
+               target="_blank" 
+               class="btn btn-green">直接打开API</a>
+        </div>
+        
+        <div class="section">
+            <h2>🖼️ 测试2：页面内嵌二维码</h2>
+            <p>下面的二维码应该直接显示在页面上：</p>
+            <div class="qr-display">
+                <img class="qr-image" 
+                     src="http://localhost:8083/SmartCommunityServicePlatform/api/activities/29/qrcode" 
+                     alt="活动29的二维码" 
+                     width="350" 
+                     height="350">
+                <p style="margin-top: 15px; color: #667eea; font-weight: bold;">
+                    ✅ 如果看到上面的二维码，说明功能正常！
+                </p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🔗 测试3：活动列表</h2>
+            <p>点击下面的按钮打开活动列表，然后点击"二维码"按钮：</p>
+            <a href="activity.html" target="_blank" class="btn">打开活动列表</a>
+        </div>
+        
+        <div class="section">
+            <h2>📊 测试结果反馈</h2>
+            <p>请告诉我您的测试结果：</p>
+            <div class="success" id="successMsg" style="display: none;">
+                ✅ 二维码加载成功！
+            </div>
+            <div class="error" id="errorMsg" style="display: none;">
+                ❌ 二维码加载失败！
+            </div>
+            <p>如果看到二维码，请截图或告诉我"成功"。</p>
+            <p>如果看不到二维码，请告诉我您看到了什么（错误信息、空白页面等）。</p>
+        </div>
+        
+        <div class="section">
+            <h2>🔧 故障排除</h2>
+            <ul style="margin-left: 20px; line-height: 2;">
+                <li><strong>强制刷新：</strong>按 Ctrl + F5</li>
+                <li><strong>清除缓存：</strong>按 Ctrl + Shift + Delete</li>
+                <li><strong>使用无痕模式：</strong>打开浏览器的无痕/隐私模式</li>
+                <li><strong>检查控制台：</strong>按 F12，查看 Console 标签页</li>
+                <li><strong>更换浏览器：</strong>尝试使用 Chrome、Firefox 或 Edge</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const qrImage = document.querySelector('.qr-image');
+            
+            qrImage.onload = function() {
+                document.getElementById('successMsg').style.display = 'block';
+                document.getElementById('errorMsg').style.display = 'none';
+            };
+            
+            qrImage.onerror = function() {
+                document.getElementById('successMsg').style.display = 'none';
+                document.getElementById('errorMsg').style.display = 'block';
+            };
+        };
+    </script>
+</body>
+</html>

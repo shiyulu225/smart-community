@@ -1,0 +1,332 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二手市场</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .filter-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .item-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+        }
+        .item-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        .item-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .item-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            height: 50px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .item-description {
+            font-size: 14px;
+            color: #6c757d;
+            height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .item-info {
+            padding: 15px;
+        }
+        .item-footer {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        .publish-btn {
+            margin-bottom: 20px;
+        }
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">浜屾墜甯傚満</h1>
+        
+        <!-- 鍙戝竷鎸夐挳 -->
+        <button class="btn btn-primary publish-btn" id="publishBtn" data-bs-toggle="modal" data-bs-target="#publishModal">
+            鍙戝竷闂茬疆鐗╁搧
+        </button>
+        
+        <!-- 绛涢€夐潰鏉?-->
+        <div class="filter-panel">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="category" class="form-label">鍒嗙被</label>
+                    <select class="form-select" id="category">
+                        <option value="">鍏ㄩ儴鍒嗙被</option>
+                        <option value="瀹跺叿">瀹跺叿</option>
+                        <option value="鏁扮爜">鏁扮爜</option>
+                        <option value="瀹剁數">瀹剁數</option>
+                        <option value="鏈嶈">鏈嶈</option>
+                        <option value="涔︾睄">涔︾睄</option>
+                        <option value="鍏朵粬">鍏朵粬</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="minPrice" class="form-label">鏈€浣庝环鏍?/label>
+                    <input type="number" class="form-control" id="minPrice" placeholder="杈撳叆鏈€浣庝环鏍?>
+                </div>
+                <div class="col-md-3">
+                    <label for="maxPrice" class="form-label">鏈€楂樹环鏍?/label>
+                    <input type="number" class="form-control" id="maxPrice" placeholder="杈撳叆鏈€楂樹环鏍?>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" id="searchBtn">鎼滅储</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 鐗╁搧鍒楄〃 -->
+        <div class="row" id="itemsList">
+            <!-- 鐗╁搧鍗＄墖灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+        </div>
+        
+        <!-- 鍒嗛〉鎺т欢 -->
+        <div class="pagination-container">
+            <nav aria-label="Page navigation">
+                <ul class="pagination" id="pagination">
+                    <!-- 鍒嗛〉鎸夐挳灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                </ul>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- 鍙戝竷鐗╁搧妯℃€佹 -->
+    <div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="publishModalLabel">鍙戝竷闂茬疆鐗╁搧</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="publishForm">
+                        <div class="mb-3">
+                            <label for="publishTitle" class="form-label">鏍囬</label>
+                            <input type="text" class="form-control" id="publishTitle" placeholder="璇疯緭鍏ョ墿鍝佹爣棰? required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishCategory" class="form-label">鍒嗙被</label>
+                            <select class="form-select" id="publishCategory" required>
+                                <option value="">璇烽€夋嫨鍒嗙被</option>
+                                <option value="瀹跺叿">瀹跺叿</option>
+                                <option value="鏁扮爜">鏁扮爜</option>
+                                <option value="瀹剁數">瀹剁數</option>
+                                <option value="鏈嶈">鏈嶈</option>
+                                <option value="涔︾睄">涔︾睄</option>
+                                <option value="鍏朵粬">鍏朵粬</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishPrice" class="form-label">浠锋牸</label>
+                            <input type="number" class="form-control" id="publishPrice" placeholder="璇疯緭鍏ョ墿鍝佷环鏍? step="0.01" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishDescription" class="form-label">鎻忚堪</label>
+                            <textarea class="form-control" id="publishDescription" rows="4" placeholder="璇疯缁嗘弿杩扮墿鍝佹儏鍐? required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishImage" class="form-label">鍥剧墖</label>
+                            <input type="text" class="form-control" id="publishImage" placeholder="璇疯緭鍏ュ浘鐗嘦RL锛堝彲閫夛級">
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishContact" class="form-label">鑱旂郴鏂瑰紡</label>
+                            <input type="text" class="form-control" id="publishContact" placeholder="璇疯緭鍏ヨ仈绯绘柟寮忥紙寰俊銆佺數璇濈瓑锛? required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">鍙栨秷</button>
+                    <button type="button" class="btn btn-primary" id="submitPublish">鍙戝竷</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        var currentPage = 1;
+        var pageSize = 10;
+        
+        // 椤甸潰鍔犺浇瀹屾垚鍚庡姞杞界墿鍝佸垪琛?        $(document).ready(function() {
+            loadItems();
+            
+            // 鎼滅储鎸夐挳鐐瑰嚮浜嬩欢
+            $('#searchBtn').click(function() {
+                currentPage = 1;
+                loadItems();
+            });
+            
+            // 鍙戝竷鐗╁搧鎸夐挳鐐瑰嚮浜嬩欢
+            $('#submitPublish').click(function() {
+                publishItem();
+            });
+        });
+        
+        // 鍔犺浇鐗╁搧鍒楄〃
+        function loadItems() {
+            // 鑾峰彇绛涢€夋潯浠?            var category = $('#category').val();
+            var minPrice = $('#minPrice').val() || null;
+            var maxPrice = $('#maxPrice').val() || null;
+            
+            // 鍙戦€佽姹傝幏鍙栫墿鍝佸垪琛?            $.ajax({
+                url: 'api/second-hand',
+                type: 'GET',
+                data: {
+                    category: category,
+                    minPrice: minPrice,
+                    maxPrice: maxPrice,
+                    pageNum: currentPage,
+                    pageSize: pageSize
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderItems(response.data);
+                    } else {
+                        alert('鍔犺浇鐗╁搧鍒楄〃澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍔犺浇鐗╁搧鍒楄〃澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋鐗╁搧鍒楄〃
+        function renderItems(items) {
+            $('#itemsList').empty();
+            
+            if (items.length === 0) {
+                $('#itemsList').html('<div class="col-12 text-center py-5">鏆傛棤鐗╁搧</div>');
+                return;
+            }
+            
+            items.forEach(function(item) {
+                var itemHtml = '<div class="col-md-4">' +
+                    '<div class="card item-card" onclick="viewItem(' + item.id + ')">' +
+                    '<img src="' + (item.image || 'https://via.placeholder.com/300x200') + '" alt="鐗╁搧鍥剧墖" class="item-image">' +
+                    '<div class="item-info">' +
+                    '<div class="item-price">楼' + item.price + '</div>' +
+                    '<div class="item-title">' + item.title + '</div>' +
+                    '<div class="item-description">' + item.description + '</div>' +
+                    '<div class="item-footer">' +
+                    '<span>鍒嗙被: ' + item.category + '</span>' +
+                    '<span>' + formatDate(item.createTime) + '</span>' +
+                    '</div></div></div></div>';
+                
+                $('#itemsList').append(itemHtml);
+            });
+        }
+        
+        // 鏌ョ湅鐗╁搧璇︽儏
+        function viewItem(itemId) {
+            window.location.href = 'second_hand_detail.html?id=' + itemId;
+        }
+        
+        // 鍙戝竷鐗╁搧
+        function publishItem() {
+            // 楠岃瘉琛ㄥ崟
+            if (!$('#publishForm')[0].checkValidity()) {
+                $('#publishForm')[0].reportValidity();
+                return;
+            }
+            
+            // 鑾峰彇琛ㄥ崟鏁版嵁
+            var item = {
+                title: $('#publishTitle').val(),
+                category: $('#publishCategory').val(),
+                price: parseFloat($('#publishPrice').val()),
+                description: $('#publishDescription').val(),
+                image: $('#publishImage').val() || null,
+                contact: $('#publishContact').val()
+            };
+            
+            // 鍙戦€佽姹傚彂甯冪墿鍝?            $.ajax({
+                url: 'api/second-hand',
+                type: 'POST',
+                data: JSON.stringify(item),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        alert('鍙戝竷鎴愬姛');
+                        // 鍏抽棴妯℃€佹
+                        $('#publishModal').modal('hide');
+                        // 閲嶇疆琛ㄥ崟
+                        $('#publishForm')[0].reset();
+                        // 閲嶆柊鍔犺浇鐗╁搧鍒楄〃
+                        loadItems();
+                    } else {
+                        alert('鍙戝竷澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍙戝竷澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 鏍煎紡鍖栨棩鏈?        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // 妯℃€佹鍏抽棴鏃堕噸缃〃鍗?        $('#publishModal').on('hidden.bs.modal', function() {
+            $('#publishForm')[0].reset();
+        });
+    </script>
+</body>
+</html>
+

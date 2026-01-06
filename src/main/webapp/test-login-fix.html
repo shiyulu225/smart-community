@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录修复 - 智慧社区服务平台</title>
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            background-color: white;
+        }
+        button {
+            margin: 5px;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>测试登录修复</h1>
+        
+        <div class="section">
+            <h2>1. 模拟登录操作</h2>
+            <button onclick="simulateLogin()">模拟物业管理员登录</button>
+            <button onclick="clearAuthInfo()">清除登录信息</button>
+            <div id="loginStatus" class="status"></div>
+        </div>
+        
+        <div class="section">
+            <h2>2. 检查localStorage内容</h2>
+            <button onclick="checkLocalStorage()">检查localStorage</button>
+            <div id="localStorageContent"></div>
+        </div>
+        
+        <div class="section">
+            <h2>3. 验证ApiHelper方法</h2>
+            <button onclick="testApiHelperMethods()">测试ApiHelper方法</button>
+            <div id="apiHelperResult" class="status"></div>
+        </div>
+        
+        <div class="section">
+            <h2>4. 测试页面访问</h2>
+            <p>点击下面的链接测试是否能正确访问住户管理页面：</p>
+            <a href="/SmartCommunityServicePlatform/admin/residents.html" target="_blank">访问住户管理页面</a>
+            <a href="/SmartCommunityServicePlatform/admin/index.html" target="_blank">访问后台首页</a>
+        </div>
+    </div>
+
+    <script>
+        function simulateLogin() {
+            // 模拟登录成功，保存token和用户信息到localStorage
+            const mockToken = 'test-jwt-token-' + new Date().getTime();
+            const mockUser = {
+                id: 1,
+                username: 'admin',
+                role: 2, // 物业管理员角色
+                phone: '13800138000',
+                name: '管理员'
+            };
+            
+            localStorage.setItem('token', mockToken);
+            localStorage.setItem('userInfo', JSON.stringify(mockUser));
+            
+            $('#loginStatus').html('<div class="success">✅ 已模拟登录成功，token: ' + mockToken + '</div>');
+        }
+        
+        function clearAuthInfo() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            $('#loginStatus').html('<div class="info">ℹ️ 已清除登录信息</div>');
+        }
+        
+        function checkLocalStorage() {
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+            
+            let content = '<h3>localStorage内容：</h3>';
+            content += '<p><strong>token:</strong> ' + (token || '未设置') + '</p>';
+            content += '<p><strong>userInfo:</strong> ' + (userInfo ? JSON.stringify(JSON.parse(userInfo), null, 2) : '未设置') + '</p>';
+            
+            $('#localStorageContent').html(content);
+        }
+        
+        function testApiHelperMethods() {
+            let result = '<h3>ApiHelper方法测试结果：</h3>';
+            
+            try {
+                // 测试isLoggedIn方法
+                const isLoggedIn = ApiHelper.isLoggedIn();
+                result += '<p><strong>ApiHelper.isLoggedIn():</strong> ' + (isLoggedIn ? '✅ true' : '❌ false') + '</p>';
+                
+                // 测试getToken方法
+                const token = ApiHelper.getToken();
+                result += '<p><strong>ApiHelper.getToken():</strong> ' + (token ? token : '❌ null') + '</p>';
+                
+                // 测试getUserInfo方法
+                const userInfo = ApiHelper.getUserInfo();
+                result += '<p><strong>ApiHelper.getUserInfo():</strong> ' + (userInfo ? JSON.stringify(userInfo) : '❌ null') + '</p>';
+                
+                // 测试checkLogin方法（注意：这会在未登录时跳转）
+                result += '<p><strong>ApiHelper.checkLogin():</strong> ' + (isLoggedIn ? '✅ 已登录' : '⚠️ 未登录（不会实际跳转）') + '</p>';
+                
+                // 测试getUrl方法
+                const apiUrl = ApiHelper.getUrl('/users/residents');
+                result += '<p><strong>ApiHelper.getUrl("/users/residents"):</strong> ' + apiUrl + '</p>';
+                
+                $('#apiHelperResult').html(result).removeClass('error').addClass('success');
+            } catch (error) {
+                $('#apiHelperResult').html(result + '<p class="error">❌ 测试失败：' + error.message + '</p>').removeClass('success').addClass('error');
+            }
+        }
+        
+        // 页面加载时自动检查localStorage
+        $(document).ready(function() {
+            checkLocalStorage();
+            testApiHelperMethods();
+        });
+    </script>
+</body>
+</html>

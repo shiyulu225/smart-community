@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单测试页面</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <style>
+        body { padding: 20px; }
+        .log { margin: 10px 0; padding: 10px; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>简单测试页面</h1>
+    <div id="logs"></div>
+    <div id="work-orders"></div>
+
+    <script>
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = new Date().toLocaleString() + ': ' + message;
+            document.getElementById('logs').appendChild(div);
+        }
+
+        function displayWorkOrders(orders) {
+            const container = document.getElementById('work-orders');
+            container.innerHTML = '<h2>工单列表</h2>';
+            
+            if (!orders || orders.length === 0) {
+                container.innerHTML += '<p class="error">没有工单数据</p>';
+                return;
+            }
+
+            const table = document.createElement('table');
+            table.className = 'table table-bordered';
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标题</th>
+                        <th>内容</th>
+                        <th>状态</th>
+                        <th>提交时间</th>
+                    </tr>
+                </thead>
+                <tbody id="order-rows"></tbody>
+            `;
+            container.appendChild(table);
+
+            const tbody = document.getElementById('order-rows');
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${order.title}</td>
+                    <td>${order.content}</td>
+                    <td>${order.status === 0 ? '待处理' : order.status === 1 ? '处理中' : order.status === 2 ? '已完成' : '已取消'}</td>
+                    <td>${order.submitTime}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 自动登录并获取工单
+        $(document).ready(function() {
+            log('页面加载完成，开始测试...');
+            
+            // 检查localStorage
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+            
+            log('当前localStorage中的token: ' + token, 'info');
+            log('当前localStorage中的userInfo: ' + userInfo, 'info');
+
+            // 如果没有token，自动登录
+            if (!token) {
+                log('没有token，开始自动登录...', 'info');
+                
+                $.ajax({
+                    url: '/SmartCommunityServicePlatform/api/user/login',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ username: 'service001', password: '123456' }),
+                    success: function(response) {
+                        if (response.code === 200) {
+                            log('登录成功，获取到token: ' + response.data.token, 'success');
+                            localStorage.setItem('token', response.data.token);
+                            localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                            
+                            // 登录成功后获取工单
+                            fetchWorkOrders();
+                        } else {
+                            log('登录失败: ' + response.message, 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        log('登录请求失败: ' + error, 'error');
+                        log('状态码: ' + xhr.status, 'error');
+                        log('响应内容: ' + xhr.responseText, 'error');
+                    }
+                });
+            } else {
+                log('已有token，直接获取工单...', 'info');
+                fetchWorkOrders();
+            }
+        });
+
+        function fetchWorkOrders() {
+            log('开始获取工单数据...', 'info');
+            
+            const token = localStorage.getItem('token');
+            const apiUrl = '/SmartCommunityServicePlatform/api/repairs/assigned';
+            
+            $.ajax({
+                url: apiUrl,
+                type: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(response) {
+                    log('API请求成功，响应数据: ' + JSON.stringify(response), 'success');
+                    
+                    if (response.code === 200 && response.data && response.data.list) {
+                        log('获取到工单数量: ' + response.data.list.length, 'success');
+                        displayWorkOrders(response.data.list);
+                    } else {
+                        log('API响应格式不正确: ' + JSON.stringify(response), 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    log('API请求失败: ' + error, 'error');
+                    log('状态码: ' + xhr.status, 'error');
+                    log('响应内容: ' + xhr.responseText, 'error');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

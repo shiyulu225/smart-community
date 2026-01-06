@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报修详情</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <style>
+        .detail-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .detail-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .repair-info {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .info-row {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            display: inline-block;
+            width: 100px;
+        }
+        .info-value {
+            display: inline-block;
+            vertical-align: top;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+        }
+        .status-pending { background-color: #ff9800; }
+        .status-processing { background-color: #2196f3; }
+        .status-completed { background-color: #4caf50; }
+        .status-cancelled { background-color: #f44336; }
+        .back-button {
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="detail-container">
+        <h1 class="detail-title">报修详情</h1>
+        
+        <div class="repair-info" id="repairInfo">
+            <!-- 报修详情将通过JavaScript动态加载 -->
+        </div>
+        
+        <div class="back-button">
+            <button class="btn btn-primary" onclick="goBack()">返回工单列表</button>
+        </div>
+    </div>
+    
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 页面加载时先检查登录状态
+            if (!ApiHelper.isLoggedIn()) {
+                ApiHelper.checkLogin();
+                return;
+            }
+            
+            // 获取URL参数中的ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            
+            if (!id) {
+                alert('无效的工单ID');
+                goBack();
+                return;
+            }
+            
+            // 加载工单详情
+            loadRepairDetail(id);
+        });
+        
+        // 加载工单详情
+        function loadRepairDetail(id) {
+            ApiHelper.ajax({
+                url: ApiHelper.getUrl(`/repairs/${id}`),
+                type: 'GET',
+                success: function(response) {
+                    if (response.code === 200) {
+                        const repair = response.data;
+                        renderRepairDetail(repair);
+                    } else {
+                        alert('加载工单详情失败: ' + response.message);
+                        goBack();
+                    }
+                },
+                error: function() {
+                    alert('加载工单详情失败，请稍后重试');
+                    goBack();
+                }
+            });
+        }
+        
+        // 渲染工单详情
+        function renderRepairDetail(repair) {
+            const container = $('#repairInfo');
+            container.empty();
+            
+            // 设置状态显示
+            let statusText = '';
+            let statusClass = '';
+            
+            switch(repair.status) {
+                case 0:
+                    statusText = '待受理';
+                    statusClass = 'status-pending';
+                    break;
+                case 1:
+                    statusText = '处理中';
+                    statusClass = 'status-processing';
+                    break;
+                case 2:
+                    statusText = '已完成';
+                    statusClass = 'status-completed';
+                    break;
+                case 3:
+                    statusText = '已取消';
+                    statusClass = 'status-cancelled';
+                    break;
+                default:
+                    statusText = '未知状态';
+                    statusClass = '';
+            }
+            
+            container.append(`
+                <div class="info-row">
+                    <span class="info-label">工单ID:</span>
+                    <span class="info-value">${repair.id}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">报修类型:</span>
+                    <span class="info-value">${repair.category}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">标题:</span>
+                    <span class="info-value">${repair.title}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">描述:</span>
+                    <span class="info-value">${repair.description}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">报修人:</span>
+                    <span class="info-value">${repair.userId}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">联系电话:</span>
+                    <span class="info-value">${repair.contactPhone}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">地址:</span>
+                    <span class="info-value">${repair.address}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">提交时间:</span>
+                    <span class="info-value">${formatDateTime(repair.createTime)}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">状态:</span>
+                    <span class="info-value"><span class="status-badge ${statusClass}">${statusText}</span></span>
+                </div>
+            `);
+        }
+        
+        // 日期时间格式化
+        function formatDateTime(dateTime) {
+            if (!dateTime) return '';
+            const date = new Date(dateTime);
+            return date.toLocaleString();
+        }
+        
+        // 返回工单列表
+        function goBack() {
+            window.location.href = '/SmartCommunityServicePlatform/admin/work-orders.html';
+        }
+    </script>
+</body>
+</html>

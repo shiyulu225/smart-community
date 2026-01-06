@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>活动二维码</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .qr-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .qr-image {
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: white;
+        }
+        .info {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 5px;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .input-group {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .input-group input {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 200px;
+        }
+        .input-group button {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>活动二维码签到</h1>
+        
+        <div class="input-group">
+            <input type="number" id="activityId" placeholder="请输入活动ID" value="28">
+            <button class="btn" onclick="loadQRCode()">生成二维码</button>
+        </div>
+        
+        <div class="qr-container" id="qrContainer" style="display: none;">
+            <img id="qrImage" class="qr-image" src="" alt="活动二维码">
+            <p class="info">请使用手机扫描二维码进行签到</p>
+            <div>
+                <button class="btn" onclick="downloadQRCode()">下载二维码</button>
+                <button class="btn" onclick="printQRCode()">打印二维码</button>
+            </div>
+        </div>
+        
+        <div class="info" id="message"></div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8083/SmartCommunityServicePlatform';
+        
+        // 页面加载时从URL参数获取活动ID
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const activityIdParam = urlParams.get('id');
+            if (activityIdParam) {
+                document.getElementById('activityId').value = activityIdParam;
+                loadQRCode();
+            }
+        };
+        
+        function loadQRCode() {
+            const activityId = document.getElementById('activityId').value;
+            const qrContainer = document.getElementById('qrContainer');
+            const qrImage = document.getElementById('qrImage');
+            const message = document.getElementById('message');
+            
+            if (!activityId) {
+                message.textContent = '请输入活动ID';
+                message.style.color = 'red';
+                qrContainer.style.display = 'none';
+                return;
+            }
+            
+            const qrUrl = `${BASE_URL}/api/activities/${activityId}/qrcode`;
+            qrImage.src = qrUrl;
+            qrImage.onload = function() {
+                qrContainer.style.display = 'block';
+                message.textContent = '';
+            };
+            qrImage.onerror = function() {
+                qrContainer.style.display = 'none';
+                message.textContent = '生成二维码失败，请检查活动ID是否正确';
+                message.style.color = 'red';
+            };
+        }
+        
+        function downloadQRCode() {
+            const qrImage = document.getElementById('qrImage');
+            const activityId = document.getElementById('activityId').value;
+            
+            // 创建下载链接
+            const link = document.createElement('a');
+            link.href = qrImage.src;
+            link.download = `activity_${activityId}_qrcode.png`;
+            link.click();
+        }
+        
+        function printQRCode() {
+            const qrImage = document.getElementById('qrImage');
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head><title>活动二维码</title></head>
+                <body style="text-align: center; padding: 50px;">
+                    <h2>活动签到二维码</h2>
+                    <img src="${qrImage.src}" style="width: 300px; height: 300px;">
+                    <p>请使用手机扫描二维码进行签到</p>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+</body>
+</html>

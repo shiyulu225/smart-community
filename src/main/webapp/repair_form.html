@@ -1,0 +1,209 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线维修</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group label {
+            font-weight: bold;
+        }
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .preview-item {
+            position: relative;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .preview-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .remove-image {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .error-message {
+            color: #ff4444;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <h2 class="form-title">在线维修</h2>
+            
+            <form id="repairForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="repairCategory">维修类型</label>
+                    <select class="form-control" id="repairCategory" name="category" required>
+                        <option value="">请选择维修类型</option>
+                        <option value="水电故障">水电故障</option>
+                        <option value="电器维修">电器维修</option>
+                        <option value="家具维修">家具维修</option>
+                        <option value="门窗维修">门窗维修</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairTitle">维修标题</label>
+                    <input type="text" class="form-control" id="repairTitle" name="title" placeholder="请输入维修标题" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairAddress">详细地址</label>
+                    <input type="text" class="form-control" id="repairAddress" name="address" placeholder="请输入详细地址" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairContent">维修描述</label>
+                    <textarea class="form-control" id="repairContent" name="content" rows="5" placeholder="请详细描述故障情况" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repairImages">故障照片（最多3张）</label>
+                    <input type="file" id="repairImages" name="images" accept="image/jpeg,image/png" multiple>
+                    <div class="image-preview" id="imagePreview"></div>
+                    <p class="help-block">支持jpg、png格式，单张不超过5MB，最多上传3张</p>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">提交维修</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 图片预览功能
+            $('#repairImages').change(function(e) {
+                var files = e.target.files;
+                var previewContainer = $('#imagePreview');
+                previewContainer.empty();
+                
+                // 限制最多3张图片
+                if (files.length > 3) {
+                    alert('最多只能上传3张图片');
+                    this.value = '';
+                    return;
+                }
+                
+                // 预览图片
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    
+                    // 验证文件大小
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('每张图片大小不能超过5MB');
+                        this.value = '';
+                        previewContainer.empty();
+                        return;
+                    }
+                    
+                    // 验证文件格式
+                    if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
+                        alert('只支持jpg、png格式的图片');
+                        this.value = '';
+                        previewContainer.empty();
+                        return;
+                    }
+                    
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        var previewItem = $('<div class="preview-item"></div>');
+                        var img = $('<img src="' + e.target.result + '">');
+                        var removeBtn = $('<button type="button" class="remove-image">×</button>');
+                        
+                        removeBtn.click(function() {
+                            previewItem.remove();
+                            // 重置file input，需要重新选择所有图片
+                            $('#repairImages').val('');
+                        });
+                        
+                        previewItem.append(img);
+                        previewItem.append(removeBtn);
+                        previewContainer.append(previewItem);
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // 表单提交处理
+            $('#repairForm').submit(function(e) {
+                e.preventDefault();
+                
+                // 获取JWT token
+                var token = localStorage.getItem('token');
+                if (!token) {
+                    alert('请先登录');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                var formData = new FormData(this);
+                
+                $.ajax({
+                    url: '/SmartCommunityServicePlatform/api/repairs',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    success: function(response) {
+                        if (response.code === 200) {
+                            // 跳转到详情页面
+                            window.location.href = 'repair_detail.html?id=' + response.data;
+                        } else {
+                            alert('维修提交失败: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('请求失败:', error);
+                        console.error('HTTP状态:', xhr.status);
+                        console.error('响应内容:', xhr.responseText);
+                        alert('请求失败: ' + xhr.status + ' ' + xhr.statusText + '\n\n响应信息: ' + xhr.responseText);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>缴费成功</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .container {
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        .success-card {
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+        .success-header {
+            background-color: #007bff;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        .success-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .success-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .success-body {
+            padding: 40px;
+        }
+        .payment-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .info-item {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        .info-value {
+            color: #212529;
+        }
+        .amount-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .success-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+        .status-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">智慧社区服务平台</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair.html">在线报修</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair_list.html">报修记录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="property_fee.html">物业费缴纳</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">个人中心</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区 -->
+    <div class="container">
+        <div class="success-card">
+            <!-- 成功头部 -->
+            <div class="success-header">
+                <div class="success-icon">💰</div>
+                <div class="success-title">缴费成功</div>
+                <div class="success-subtitle">感谢您的缴费，您的物业费已缴纳完成</div>
+            </div>
+
+            <!-- 成功内容 -->
+            <div class="success-body">
+                <!-- 缴费状态 -->
+                <div class="text-center mb-4">
+                    <span class="status-badge">缴费成功</span>
+                </div>
+
+                <!-- 缴费信息 -->
+                <div class="payment-info">
+                    <div class="info-item">
+                        <span class="info-label">缴费类型</span>
+                        <span class="info-value">物业费</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">缴费金额</span>
+                        <span class="info-value amount-value">￥<span id="paymentAmount">0.00</span></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">缴费方式</span>
+                        <span class="info-value" id="paymentMethod">支付宝</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">缴费时间</span>
+                        <span class="info-value" id="paymentTime"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">缴费状态</span>
+                        <span class="info-value">已完成</span>
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="success-actions">
+                    <button type="button" class="btn btn-primary" onclick="viewPaymentRecords()">查看缴费记录</button>
+                    <button type="button" class="btn btn-secondary" onclick="goToIndex()">返回首页</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>© 2024 智慧社区服务平台. 保留所有权利</p>
+    </div>
+
+    
+    <script>
+        // 从URL获取参数
+        function getQueryParams() {
+            const params = {};
+            const queryString = window.location.search.substring(1);
+            const pairs = queryString.split('&');
+            pairs.forEach(pair => {
+                const [key, value] = pair.split('=');
+                params[decodeURIComponent(key)] = decodeURIComponent(value || '');
+            });
+            return params;
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            // 获取URL参数
+            const params = getQueryParams();
+            const amount = parseFloat(params.amount) || 0.00;
+            const method = params.method || 'alipay';
+
+            // 更新页面信息
+            document.getElementById('paymentAmount').textContent = amount.toFixed(2);
+            
+            // 设置缴费方式显示
+            const methodMap = {
+                'alipay': '支付宝',
+                'wechat': '微信支付',
+                'card': '银行卡支付'
+            };
+            document.getElementById('paymentMethod').textContent = methodMap[method] || '支付宝';
+
+            // 设置当前时间为缴费时间
+            const currentTime = new Date();
+            document.getElementById('paymentTime').textContent = formatDateTime(currentTime);
+        };
+
+        // 格式化日期时间
+        function formatDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // 查看缴费记录
+        function viewPaymentRecords() {
+            // 这里可以跳转到缴费记录页面
+            alert('缴费记录功能开发中');
+            // 实际项目中可以跳转到：window.location.href = 'payment_records.html';
+        }
+
+        // 返回首页
+        function goToIndex() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试访客记录创建</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>测试访客记录创建</h1>
+        
+        <!-- 登录表单 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                登录 (admin / 123456)
+            </div>
+            <div class="card-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">用户名</label>
+                        <input type="text" class="form-control" id="username" name="username" value="admin" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" value="123456" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                </form>
+                <div id="loginResult" class="mt-2"></div>
+            </div>
+        </div>
+
+        <!-- 访客记录创建表单 -->
+        <form id="visitorForm" class="mt-4" disabled>
+            <div class="mb-3">
+                <label for="name" class="form-label">访客姓名</label>
+                <input type="text" class="form-control" id="name" name="name" value="李四" required>
+            </div>
+            <div class="mb-3">
+                <label for="phone" class="form-label">手机号</label>
+                <input type="text" class="form-control" id="phone" name="phone" value="18266666666" required>
+            </div>
+            <div class="mb-3">
+                <label for="visitTime" class="form-label">来访时间</label>
+                <input type="datetime-local" class="form-control" id="visitTime" name="visitTime" value="2026-01-05T11:04" required>
+            </div>
+            <div class="mb-3">
+                <label for="residentId" class="form-label">居民ID</label>
+                <input type="number" class="form-control" id="residentId" name="residentId" value="1" required>
+            </div>
+            <div class="mb-3">
+                <label for="remark" class="form-label">备注</label>
+                <input type="text" class="form-control" id="remark" name="remark" value="外卖">
+            </div>
+            <button type="submit" class="btn btn-primary">创建访客记录</button>
+        </form>
+        <div id="result" class="mt-4"></div>
+    </div>
+
+    <script src="js/jquery.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 存储token
+        let token = null;
+
+        // 登录表单提交
+        $(document).ready(function() {
+            $('#loginForm').submit(function(e) {
+                e.preventDefault();
+                
+                var loginData = {
+                    username: $('#username').val(),
+                    password: $('#password').val()
+                };
+                
+                $.ajax({
+                    url: 'api/login',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(loginData),
+                    success: function(response) {
+                        token = response.token;
+                        $('#loginResult').html('<div class="alert alert-success">登录成功！</div>');
+                        $('#visitorForm').removeAttr('disabled');
+                        $('#visitorForm button').removeClass('disabled');
+                    },
+                    error: function(xhr) {
+                        var errorMsg = '登录失败: ' + xhr.status + ' - ' + (xhr.responseJSON ? xhr.responseJSON.message : '未知错误');
+                        $('#loginResult').html('<div class="alert alert-danger">' + errorMsg + '</div>');
+                    }
+                });
+            
+            // 访客表单提交
+            $('#visitorForm').submit(function(e) {
+                e.preventDefault();
+                
+                // 获取表单数据
+                var visitorData = {
+                    name: $('#name').val(),
+                    phone: $('#phone').val(),
+                    visitTime: $('#visitTime').val(),
+                    residentId: parseInt($('#residentId').val()),
+                    remark: $('#remark').val()
+                };
+                
+                console.log('提交的数据:', visitorData);
+                
+                // 发送POST请求，包含JWT token
+                $.ajax({
+                    url: 'api/visitors',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    data: JSON.stringify(visitorData),
+                    success: function(response) {
+                        $('#result').html('<div class="alert alert-success">成功: ' + JSON.stringify(response) + '</div>');
+                    },
+                    error: function(xhr, status, error) {
+                        var errorMsg = '错误: ' + xhr.status + ' - ' + (xhr.responseJSON ? xhr.responseJSON.message : error);
+                        $('#result').html('<div class="alert alert-danger">' + errorMsg + '</div>');
+                        console.error('请求失败:', xhr.responseText);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

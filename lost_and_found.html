@@ -1,0 +1,410 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>失物招领</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .filter-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .item-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+        }
+        .item-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        .item-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .item-info {
+            padding: 15px;
+        }
+        .item-footer {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        .publish-btn {
+            margin-bottom: 20px;
+        }
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .item-category {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .category-lost {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .category-found {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">失物招领</h1>
+        
+        <!-- 发布按钮 -->
+        <button class="btn btn-primary publish-btn" id="publishBtn" data-bs-toggle="modal" data-bs-target="#publishModal">
+            发布失物/招领
+        </button>
+        
+        <!-- 筛选面板 -->
+        <div class="filter-panel">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="category" class="form-label">类型</label>
+                    <select class="form-select" id="category">
+                        <option value="">全部</option>
+                        <option value="lost">失物</option>
+                        <option value="found">招领</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="itemCategory" class="form-label">物品分类</label>
+                    <select class="form-select" id="itemCategory">
+                        <option value="">全部分类</option>
+                        <option value="电子产品">电子产品</option>
+                        <option value="身份证件">身份证件</option>
+                        <option value="财物">财物</option>
+                        <option value="书籍">书籍</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="location" class="form-label">地点</label>
+                    <input type="text" class="form-control" id="location" placeholder="输入地点">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" id="searchBtn">搜索</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 失物招领列表 -->
+        <div class="row" id="itemsList">
+            <!-- 物品卡片将通过JavaScript动态加载 -->
+        </div>
+        
+        <!-- 鍒嗛〉鎺т欢 -->
+        <div class="pagination-container">
+            <nav aria-label="Page navigation">
+                <ul class="pagination" id="pagination">
+                    <!-- 鍒嗛〉鎸夐挳灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                </ul>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- 发布失物/招领模态框 -->
+    <div class="modal fade" id="publishModal" tabindex="-1" aria-labelledby="publishModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="publishModalLabel">发布失物/招领</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="publishForm">
+                        <div class="mb-3">
+                            <label for="publishType" class="form-label">类型</label>
+                    <select class="form-select" id="publishType" required>
+                        <option value="">请选择类型</option>
+                        <option value="lost">失物</option>
+                        <option value="found">招领</option>
+                    </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishTitle" class="form-label">标题</label>
+                    <input type="text" class="form-control" id="publishTitle" placeholder="请输入标题" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishItemCategory" class="form-label">物品分类</label>
+                    <select class="form-select" id="publishItemCategory" required>
+                        <option value="">请选择分类</option>
+                        <option value="电子产品">电子产品</option>
+                        <option value="身份证件">身份证件</option>
+                        <option value="财物">财物</option>
+                        <option value="书籍">书籍</option>
+                        <option value="其他">其他</option>
+                    </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishLocation" class="form-label">地点</label>
+                    <input type="text" class="form-control" id="publishLocation" placeholder="请输入地点" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishDate" class="form-label">时间</label>
+                            <input type="date" class="form-control" id="publishDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishDescription" class="form-label">描述</label>
+                    <textarea class="form-control" id="publishDescription" rows="4" placeholder="请详细描述物品特征" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishImage" class="form-label">图片</label>
+                    <input type="text" class="form-control" id="publishImage" placeholder="请输入图片URL（可选）">
+                        </div>
+                        <div class="mb-3">
+                            <label for="publishContact" class="form-label">联系方式</label>
+                    <input type="text" class="form-control" id="publishContact" placeholder="请输入联系方式" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="submitPublish">发布</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        var currentPage = 1;
+        var pageSize = 10;
+        
+        // 页面加载完成后加载失物招领列表
+        $(document).ready(function() {
+            loadItems();
+            
+            // 搜索按钮事件
+            $('#searchBtn').click(function() {
+                currentPage = 1;
+                loadItems();
+            });
+            
+            // 发布按钮事件
+            $('#submitPublish').click(function() {
+                publishItem();
+            });
+        });
+        
+        // 加载失物招领列表
+        function loadItems() {
+            var category = $('#category').val();
+            var itemCategory = $('#itemCategory').val();
+            var location = $('#location').val();
+            
+            $.ajax({
+                url: 'api/lost-found',
+                type: 'GET',
+                data: {
+                    pageNum: currentPage,
+                    pageSize: pageSize,
+                    type: category,
+                    itemCategory: itemCategory,
+                    location: location
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderItems(response.data.list);
+                        renderPagination(response.data.total);
+                    } else {
+                        alert('获取失物招领列表失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('获取失物招领列表失败: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋澶辩墿鎷涢鍒楄〃
+        function renderItems(items) {
+            var $itemsList = $('#itemsList');
+            $itemsList.empty();
+            
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var categoryClass = item.type === 'lost' ? 'category-lost' : 'category-found';
+                var categoryText = item.type === 'lost' ? '澶辩墿' : '鎷涢';
+                
+                var itemHtml = '<div class="col-md-4">' +
+                    '<div class="card item-card">' +
+                    '<img src="' + (item.image || 'https://via.placeholder.com/300x200?text=无图片') + '" alt="物品图片" class="item-image">'
+                    '<div class="card-body item-info">' +
+                    '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                    '<h5 class="card-title item-title">' + item.title + '</h5>' +
+                    '<span class="item-category ' + categoryClass + '">' + categoryText + '</span>' +
+                    '</div>' +
+                    '<p class="card-text">' +
+                    '<strong>物品类型:</strong> ' + item.itemCategory + '<br>' +
+                    '<strong>地点:</strong> ' + item.location + '<br>' +
+                    '<strong>时间:</strong> ' + formatDate(item.date) +
+                    '</p>' +
+                    '<p class="card-text item-description">' + item.description.substring(0, 100) + (item.description.length > 100 ? '...' : '') + '</p>' +
+                    '<div class="item-footer">' +
+                    '<span>' + formatDate(item.createTime) + '</span>' +
+                    '<button class="btn btn-sm btn-primary view-detail-btn" data-item-id="' + item.id + '">查看详情</button>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>';
+                
+                $itemsList.append(itemHtml);
+            }
+            
+            // 缁戝畾鏌ョ湅璇︽儏鎸夐挳浜嬩欢
+            bindViewDetailEvents();
+        }
+        
+        // 渲染分页
+        function renderPagination(total) {
+            var totalPages = Math.ceil(total / pageSize);
+            var $pagination = $('#pagination');
+            $pagination.empty();
+            
+            // 涓婁竴椤垫寜閽?            var prevHtml = '<li class="page-item ' + (currentPage === 1 ? 'disabled' : '') + '">' +
+                '<a class="page-link" href="#" aria-label="Previous" data-page="' + (currentPage - 1) + '">' +
+                '<span aria-hidden="true">&laquo;</span>' +
+                '</a>' +
+                '</li>';
+            $pagination.append(prevHtml);
+            
+            // 椤电爜鎸夐挳
+            for (var i = 1; i <= totalPages; i++) {
+                var pageHtml = '<li class="page-item ' + (currentPage === i ? 'active' : '') + '">' +
+                    '<a class="page-link" href="#" data-page="' + i + '">' + i + '</a>' +
+                    '</li>';
+                $pagination.append(pageHtml);
+            }
+            
+            // 涓嬩竴椤垫寜閽?            var nextHtml = '<li class="page-item ' + (currentPage === totalPages ? 'disabled' : '') + '">' +
+                '<a class="page-link" href="#" aria-label="Next" data-page="' + (currentPage + 1) + '">' +
+                '<span aria-hidden="true">&raquo;</span>' +
+                '</a>' +
+                '</li>';
+            $pagination.append(nextHtml);
+            
+            // 缁戝畾鍒嗛〉鎸夐挳浜嬩欢
+            bindPaginationEvents();
+        }
+        
+        // 绑定分页按钮事件
+        function bindPaginationEvents() {
+            $('.page-link').click(function(e) {
+                e.preventDefault();
+                var page = $(this).data('page');
+                if (page) {
+                    currentPage = page;
+                    loadItems();
+                }
+            });
+        }
+        
+        // 绑定查看详情按钮事件
+        function bindViewDetailEvents() {
+            $('.view-detail-btn').click(function() {
+                var itemId = $(this).data('item-id');
+                // 杩欓噷鍙互璺宠浆鍒拌鎯呴〉闈㈡垨鏄剧ず璇︽儏妯℃€佹
+                alert('查看ID为' + itemId + '的失物招领详情');
+            });
+        }
+        
+        // 发布失物/招领
+        function publishItem() {
+            var type = $('#publishType').val();
+            var title = $('#publishTitle').val();
+            var itemCategory = $('#publishItemCategory').val();
+            var location = $('#publishLocation').val();
+            var date = $('#publishDate').val();
+            var description = $('#publishDescription').val();
+            var image = $('#publishImage').val();
+            var contact = $('#publishContact').val();
+            
+            // 表单验证
+            if (!type || !title || !itemCategory || !location || !date || !description || !contact) {
+                alert('请填写所有必填字段');
+                return;
+            }
+            
+            var formData = {
+                type: type,
+                title: title,
+                itemCategory: itemCategory,
+                location: location,
+                date: date,
+                description: description,
+                image: image,
+                contact: contact
+            };
+            
+            $.ajax({
+                url: 'api/lost-found',
+                type: 'POST',
+                data: JSON.stringify(formData),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        alert('发布成功');
+                        // 关闭模态框
+                        $('#publishModal').modal('hide');
+                        // 清空表单
+                        $('#publishForm')[0].reset();
+                        // 重新加载列表
+                        loadItems();
+                    } else {
+                        alert('发布失败: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('发布失败: ' + error);
+                }
+            });
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
+

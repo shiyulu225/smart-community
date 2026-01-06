@@ -1,0 +1,273 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鐗╀笟璐圭即绾?/title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin-top: 50px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .payment-summary {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #e7f3ff;
+            border-radius: 8px;
+        }
+        .amount-display {
+            font-size: 36px;
+            font-weight: bold;
+            color: #dc3545;
+            margin: 20px 0;
+        }
+        .payment-cycle {
+            margin: 20px 0;
+        }
+        .cycle-option {
+            margin-right: 20px;
+            cursor: pointer;
+        }
+        .payment-page {
+            margin-top: 30px;
+        }
+        .payment-method {
+            margin: 20px 0;
+        }
+        .method-option {
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .method-option.selected {
+            border-color: #0d6efd;
+            background-color: #e7f3ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">鐗╀笟璐圭即绾?/h1>
+        
+        <!-- 缂磋垂鎽樿 -->
+        <div class="payment-summary">
+            <h3>寰呯即鐗╀笟璐?/h3>
+            <div class="property-info">
+                <p><strong>灏忓尯鍚嶇О锛?/strong><span id="property-name">鍔犺浇涓?..</span></p>
+                <p><strong>缂磋垂鍛ㄦ湡锛?/strong><span id="payment-cycle">鍔犺浇涓?..</span></p>
+                <p><strong>鎴鏃ユ湡锛?/strong><span id="due-date">鍔犺浇涓?..</span></p>
+            </div>
+            <div class="amount-display">
+                <span id="pending-amount">0.00</span> 鍏?            </div>
+        </div>
+        
+        <!-- 缂磋垂鍛ㄦ湡閫夋嫨 -->
+        <div class="payment-cycle">
+            <h4>閫夋嫨缂磋垂鍛ㄦ湡锛?/h4>
+            <div class="form-check form-check-inline cycle-option">
+                <input class="form-check-input" type="radio" name="paymentCycle" id="monthly" value="1">
+                <label class="form-check-label" for="monthly">鏈堢即</label>
+            </div>
+            <div class="form-check form-check-inline cycle-option">
+                <input class="form-check-input" type="radio" name="paymentCycle" id="quarterly" value="3" checked>
+                <label class="form-check-label" for="quarterly">瀛ｇ即</label>
+            </div>
+            <div class="form-check form-check-inline cycle-option">
+                <input class="form-check-input" type="radio" name="paymentCycle" id="yearly" value="12">
+                <label class="form-check-label" for="yearly">骞寸即</label>
+            </div>
+        </div>
+        
+        <!-- 缂寸撼鎸夐挳 -->
+        <button id="pay-btn" class="btn btn-primary btn-lg w-100">缂寸撼</button>
+        
+        <!-- 妯℃嫙鏀粯椤甸潰锛堝垵濮嬮殣钘忥級 -->
+        <div id="payment-page" class="payment-page" style="display: none;">
+            <h2 class="text-center mb-4">鏀粯纭</h2>
+            <div class="payment-summary">
+                <h4>鏀粯閲戦</h4>
+                <div class="amount-display">
+                    <span id="payment-amount">0.00</span> 鍏?                </div>
+            </div>
+            
+            <!-- 鏀粯鏂瑰紡閫夋嫨 -->
+            <div class="payment-method">
+                <h4>閫夋嫨鏀粯鏂瑰紡锛?/h4>
+                <div class="method-option selected" data-method="alipay">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="alipay" value="alipay" checked>
+                        <label class="form-check-label" for="alipay">鏀粯瀹?/label>
+                    </div>
+                </div>
+                <div class="method-option" data-method="wechat">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="wechat" value="wechat">
+                        <label class="form-check-label" for="wechat">寰俊鏀粯</label>
+                    </div>
+                </div>
+                <div class="method-option" data-method="bank">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="bank" value="bank">
+                        <label class="form-check-label" for="bank">閾惰杞处</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 纭鏀粯鎸夐挳 -->
+            <button id="confirm-pay-btn" class="btn btn-success btn-lg w-100">纭鏀粯</button>
+            <button id="back-btn" class="btn btn-secondary btn-lg w-100 mt-2">杩斿洖</button>
+        </div>
+        
+        <!-- 鏀粯鎴愬姛椤甸潰锛堝垵濮嬮殣钘忥級 -->
+        <div id="success-page" class="payment-page" style="display: none;">
+            <div class="text-center">
+                <div class="alert alert-success" role="alert">
+                    <h2 class="alert-heading">鏀粯鎴愬姛锛?/h2>
+                    <p>鎮ㄥ凡鎴愬姛缂寸撼鐗╀笟璐癸紝鎰熻阿鎮ㄧ殑閰嶅悎銆?/p>
+                    <hr>
+                    <p class="mb-0">鏀粯閲戦锛?strong><span id="success-amount">0.00</span> 鍏?/strong></p>
+                    <p class="mb-0">鏀粯鏃堕棿锛?strong><span id="success-time">鍔犺浇涓?..</span></strong></p>
+                </div>
+                <a href="property_fee_history.html" class="btn btn-primary btn-lg">鏌ョ湅缂磋垂璁板綍</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 椤甸潰鍔犺浇瀹屾垚鍚庡垵濮嬪寲
+        $(document).ready(function() {
+            // 鍔犺浇鐢ㄦ埛寰呯即鐗╀笟璐逛俊鎭?            loadPendingPaymentInfo();
+            
+            // 缂寸撼鎸夐挳鐐瑰嚮浜嬩欢
+            $('#pay-btn').click(function() {
+                showPaymentPage();
+            });
+            
+            // 杩斿洖鎸夐挳鐐瑰嚮浜嬩欢
+            $('#back-btn').click(function() {
+                hidePaymentPage();
+            });
+            
+            // 纭鏀粯鎸夐挳鐐瑰嚮浜嬩欢
+            $('#confirm-pay-btn').click(function() {
+                confirmPayment();
+            });
+            
+            // 鏀粯鍛ㄦ湡閫夋嫨浜嬩欢
+            $('input[name="paymentCycle"]').change(function() {
+                updatePaymentAmount();
+            });
+            
+            // 鏀粯鏂瑰紡閫夋嫨浜嬩欢
+            $('.method-option').click(function() {
+                $('.method-option').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input[name="paymentMethod"]').prop('checked', true);
+            });
+        });
+        
+        // 鍔犺浇寰呯即鐗╀笟璐逛俊鎭?        function loadPendingPaymentInfo() {
+            $.ajax({
+                url: 'api/property-fee/pending',
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        $('#property-name').text(response.data.propertyName);
+                        $('#payment-cycle').text(getCycleText(response.data.paymentCycle));
+                        $('#due-date').text(formatDate(response.data.dueDate));
+                        $('#pending-amount').text(response.data.amount.toFixed(2));
+                        $('#payment-amount').text(response.data.amount.toFixed(2));
+                        $('#success-amount').text(response.data.amount.toFixed(2));
+                    } else {
+                        alert('鑾峰彇寰呯即淇℃伅澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鑾峰彇寰呯即淇℃伅澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 鏄剧ず鏀粯椤甸潰
+        function showPaymentPage() {
+            $('.payment-summary, #pay-btn').hide();
+            $('#payment-page').show();
+        }
+        
+        // 闅愯棌鏀粯椤甸潰
+        function hidePaymentPage() {
+            $('#payment-page').hide();
+            $('.payment-summary, #pay-btn').show();
+        }
+        
+        // 纭鏀粯
+        function confirmPayment() {
+            // 妯℃嫙鏀粯杩囩▼
+            setTimeout(function() {
+                // 鏇存柊鏀粯鐘舵€?                $.ajax({
+                    url: 'api/property-fee/pay',
+                    type: 'POST',
+                    data: JSON.stringify({
+                        paymentMethod: $('input[name="paymentMethod"]:checked').val(),
+                        amount: parseFloat($('#payment-amount').text())
+                    }),
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 200) {
+                            // 鏄剧ず鏀粯鎴愬姛椤甸潰
+                            $('#payment-page').hide();
+                            $('#success-time').text(formatDate(new Date()));
+                            $('#success-page').show();
+                        } else {
+                            alert('鏀粯澶辫触: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('鏀粯澶辫触: ' + error);
+                    }
+                });
+            }, 1500);
+        }
+        
+        // 鏇存柊鏀粯閲戦锛堟牴鎹即璐瑰懆鏈燂級
+        function updatePaymentAmount() {
+            // 杩欓噷鍙互鏍规嵁閫夋嫨鐨勭即璐瑰懆鏈熼噸鏂拌绠楅噾棰?            // 鏆傛椂鍙樉绀哄綋鍓嶉噾棰?            var currentAmount = parseFloat($('#pending-amount').text());
+            $('#payment-amount').text(currentAmount.toFixed(2));
+        }
+        
+        // 鑾峰彇缂磋垂鍛ㄦ湡鏂囨湰
+        function getCycleText(cycle) {
+            switch(cycle) {
+                case 1: return '鏈堢即';
+                case 3: return '瀛ｇ即';
+                case 12: return '骞寸即';
+                default: return '鏈煡';
+            }
+        }
+        
+        // 鏍煎紡鍖栨棩鏈?        function formatDate(date) {
+            if (typeof date === 'string') {
+                date = new Date(date);
+            }
+            return date.toLocaleString('zh-CN');
+        }
+    </script>
+</body>
+</html>
+

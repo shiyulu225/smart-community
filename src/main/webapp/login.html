@@ -1,0 +1,319 @@
+﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 智慧社区服务平台</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .password-input-group {
+            position: relative;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <h2 class="text-center mb-4">登录智慧社区服务平台</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="请输入用户名" required>
+                    <div id="usernameError" class="text-danger small"></div>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <div class="password-input-group">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="请输入密码" required>
+                        <span class="password-toggle" id="togglePassword" onclick="togglePasswordVisibility()">显示</span>
+                    </div>
+                    <div id="passwordError" class="text-danger small"></div>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe">
+                    <label class="form-check-label" for="rememberMe">记住我</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">登录</button>
+                <div class="text-center mt-3">
+                    <a href="register.html">没有账号？立即注册</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <!-- API Helper for global AJAX configuration and error handling -->
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+
+    <script>
+        // 添加详细调试信息
+        console.log('登录页面加载开始');
+        console.log('jQuery版本:', typeof $ !== 'undefined' ? $.fn.jquery : '未加载');
+        console.log('ApiHelper:', typeof ApiHelper !== 'undefined' ? '已加载' : '未加载');
+        
+        function togglePasswordVisibility() {
+            var passwordInput = $('#password');
+            var toggleButton = $('#togglePassword');
+            var type = passwordInput.attr('type') === 'password' ? 'text' : 'password';
+            passwordInput.attr('type', type);
+            toggleButton.text(type === 'password' ? '显示' : '隐藏');
+        }
+
+        // 尝试直接绑定表单提交事件
+        function bindLoginForm() {
+            console.log('开始绑定登录表单提交事件');
+            var loginForm = document.getElementById('loginForm');
+            console.log('找到登录表单:', loginForm !== null ? '是' : '否');
+            
+            if (loginForm) {
+                // 定义处理函数
+                function handleSubmit(e) {
+                    e.preventDefault();
+                    console.log('表单提交事件触发！');
+                    
+                    // 重置错误信息
+                    document.getElementById('usernameError').textContent = '';
+                    document.getElementById('passwordError').textContent = '';
+                    
+                    // 获取表单数据
+                    var username = document.getElementById('username').value.trim();
+                    var password = document.getElementById('password').value.trim();
+                    
+                    console.log('用户名:', username);
+                    console.log('密码:', password);
+                    
+                    // 简单验证
+                    if (username === '') {
+                        document.getElementById('usernameError').textContent = '用户名不能为空';
+                        console.log('用户名验证失败');
+                        return;
+                    }
+                    if (password === '') {
+                        document.getElementById('passwordError').textContent = '密码不能为空';
+                        console.log('密码验证失败');
+                        return;
+                    }
+                    
+                    console.log('开始发送登录请求');
+                    
+                    // 构建请求数据
+                    var formData = {
+                        username: username,
+                        password: password
+                    };
+                    
+                    // 检查ApiHelper
+                    if (typeof ApiHelper !== 'undefined') {
+                        console.log('ApiHelper可用，使用ApiHelper.ajax发送请求');
+                        
+                        // 发送登录请求
+                        ApiHelper.ajax({
+                            url: ApiHelper.getUrl('/users/login'),
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify(formData),
+                            success: function(response) {
+                                console.log('登录请求成功:', response);
+                                if (response.code === 200) {
+                                    // 保存token和用户信息
+                                    localStorage.setItem('token', response.data.token);
+                                    localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                                    console.log('已保存token和用户信息');
+                                    
+                                    // 根据用户角色跳转
+                                    var userRole = response.data.user.role;
+                                    console.log('用户角色:', userRole);
+                                    var redirectUrl = '';
+                                    
+                                    if (userRole === 1 || userRole === 0) {
+                                        redirectUrl = '/SmartCommunityServicePlatform/index.html'; // 居民首页
+                                    } else if (userRole === 2) {
+                                        redirectUrl = '/SmartCommunityServicePlatform/admin/index.html'; // 物业管理员首页
+                                    } else if (userRole === 3) {
+                                        redirectUrl = '/SmartCommunityServicePlatform/provider/index.html'; // 服务商首页
+                                    }
+                                    
+                                    console.log('准备跳转到:', redirectUrl);
+                                    // 清理跳转URL，确保格式正确
+                                    var cleanRedirectUrl = typeof ApiHelper !== 'undefined' && ApiHelper.cleanUrl ? ApiHelper.cleanUrl(redirectUrl) : redirectUrl;
+                                    console.log('清理后的跳转URL:', cleanRedirectUrl);
+                                    window.location.href = cleanRedirectUrl;
+                                } else {
+                                    console.log('登录失败，返回消息:', response.message);
+                                    alert(response.message);
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                console.error('登录失败，错误信息:', error);
+                                console.error('状态码:', xhr.status);
+                                console.error('响应内容:', xhr.responseText);
+                                alert('登录失败，请稍后重试');
+                            }
+                        });
+                    } else {
+                        // 如果ApiHelper不可用，使用原生XMLHttpRequest
+                        console.log('ApiHelper不可用，使用原生XMLHttpRequest发送请求');
+                        
+                        var xhr = new XMLHttpRequest();
+                        xhr.open('POST', '/SmartCommunityServicePlatform/api/users/login', true);
+                        xhr.setRequestHeader('Content-Type', 'application/json');
+                        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                        
+                        xhr.onreadystatechange = function() {
+                            if (xhr.readyState === 4) {
+                                console.log('原生请求完成，状态码:', xhr.status);
+                                console.log('响应内容:', xhr.responseText);
+                                
+                                if (xhr.status === 200) {
+                                    try {
+                                        var response = JSON.parse(xhr.responseText);
+                                        console.log('登录成功，响应:', response);
+                                        
+                                        if (response.code === 200) {
+                                            // 保存token和用户信息
+                                            localStorage.setItem('token', response.data.token);
+                                            localStorage.setItem('userInfo', JSON.stringify(response.data.user));
+                                            
+                                            // 根据用户角色跳转
+                                            var userRole = response.data.user.role;
+                                            var redirectUrl = '';
+                                            
+                                            if (userRole === 1 || userRole === 0) {
+                                                redirectUrl = '/SmartCommunityServicePlatform/index.html';
+                                            } else if (userRole === 2) {
+                                                redirectUrl = '/SmartCommunityServicePlatform/admin/index.html';
+                                            } else if (userRole === 3) {
+                                                redirectUrl = '/SmartCommunityServicePlatform/provider/index.html';
+                                            }
+                                            
+                                            // 清理跳转URL，确保格式正确
+                                            var cleanRedirectUrl = typeof ApiHelper !== 'undefined' && ApiHelper.cleanUrl ? ApiHelper.cleanUrl(redirectUrl) : redirectUrl;
+                                            console.log('清理后的跳转URL:', cleanRedirectUrl);
+                                            window.location.href = cleanRedirectUrl;
+                                        } else {
+                                            alert(response.message);
+                                        }
+                                    } catch (e) {
+                                        console.error('解析响应失败:', e);
+                                        alert('登录失败，服务器响应格式错误');
+                                    }
+                                } else {
+                                    console.error('登录请求失败，状态码:', xhr.status);
+                                    alert('登录失败，请稍后重试');
+                                }
+                            }
+                        };
+                        
+                        xhr.send(JSON.stringify(formData));
+                    }
+                }
+                
+                // 先移除可能存在的事件监听器，避免重复绑定
+                loginForm.removeEventListener('submit', handleSubmit);
+                // 添加新的事件监听器
+                loginForm.addEventListener('submit', handleSubmit);
+                
+                // 额外添加按钮点击事件作为备选
+                var loginButton = loginForm.querySelector('button[type="submit"]');
+                if (loginButton) {
+                    loginButton.removeEventListener('click', handleButtonClick);
+                    function handleButtonClick(e) {
+                        e.preventDefault();
+                        console.log('登录按钮点击事件触发！');
+                        // 手动调用表单提交处理函数
+                        handleSubmit(new Event('submit'));
+                    }
+                    loginButton.addEventListener('click', handleButtonClick);
+                    console.log('登录按钮点击事件绑定完成');
+                }
+                
+                console.log('表单提交事件绑定完成');
+            }
+        }
+
+        // 使用多种方式确保事件绑定
+        // 方式1: 页面加载完成后绑定
+        window.addEventListener('load', function() {
+            console.log('页面load事件触发');
+            bindLoginForm();
+        });
+        
+        // 方式2: DOMContentLoaded事件
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOMContentLoaded事件触发');
+            bindLoginForm();
+        });
+        
+        // 方式3: 延迟绑定，确保所有资源加载完成
+        setTimeout(function() {
+            console.log('延迟绑定触发');
+            bindLoginForm();
+        }, 1000);
+        
+        // 检查是否已有登录信息
+        var token = localStorage.getItem('token');
+        console.log('当前token:', token);
+        
+        if (token) {
+            console.log('发现已有token，检查有效性');
+            // 简单检查token是否有效
+            if (typeof ApiHelper !== 'undefined') {
+                ApiHelper.ajax({
+                    url: ApiHelper.getUrl('/users/me'),
+                    type: 'GET',
+                    success: function(response) {
+                        console.log('token验证成功:', response);
+                        if (response.code === 200) {
+                            // 用户已登录，根据角色跳转
+                            var userRole = response.data.user.role;
+                            var redirectUrl = '';
+                            
+                            if (userRole === 1 || userRole === 0) {
+                                redirectUrl = '/SmartCommunityServicePlatform/index.html';
+                            } else if (userRole === 2) {
+                                redirectUrl = '/SmartCommunityServicePlatform/admin/index.html';
+                            } else if (userRole === 3) {
+                                redirectUrl = '/SmartCommunityServicePlatform/provider/index.html';
+                            }
+                            
+                            // 清理跳转URL，确保格式正确
+                            var cleanRedirectUrl = typeof ApiHelper !== 'undefined' && ApiHelper.cleanUrl ? ApiHelper.cleanUrl(redirectUrl) : redirectUrl;
+                            console.log('清理后的跳转URL:', cleanRedirectUrl);
+                            window.location.href = cleanRedirectUrl;
+                        }
+                    },
+                    error: function() {
+                        console.log('token验证失败，清除本地存储');
+                        // token无效，清除本地存储
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('userInfo');
+                    }
+                });
+            }
+        }
+        
+        console.log('登录页面加载完成');
+    </script>
+</body>
+</html>

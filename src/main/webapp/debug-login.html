@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试登录流程</title>
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <script src="/SmartCommunityServicePlatform/js/api-helper.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>调试登录流程</h1>
+        
+        <div class="mt-3">
+            <h3>1. 检查localStorage内容</h3>
+            <div id="localStorageDebug"></div>
+            <button class="btn btn-primary" onclick="debugLocalStorage()">检查</button>
+        </div>
+        
+        <div class="mt-3">
+            <h3>2. 检查ApiHelper方法</h3>
+            <p>ApiHelper.isLoggedIn(): <span id="isLoggedInResult"></span></p>
+            <p>ApiHelper.getToken(): <span id="getTokenResult"></span></p>
+            <button class="btn btn-primary" onclick="debugApiHelper()">检查</button>
+        </div>
+        
+        <div class="mt-3">
+            <h3>3. 模拟登录成功流程</h3>
+            <div id="simulateLoginResult"></div>
+            <button class="btn btn-success" onclick="simulateLogin()">模拟登录成功</button>
+        </div>
+        
+        <div class="mt-3">
+            <h3>4. 检查登录状态</h3>
+            <p>登录状态检查结果: <span id="checkLoginResult"></span></p>
+            <button class="btn btn-primary" onclick="checkLoginStatus()">检查</button>
+        </div>
+        
+        <div class="mt-3">
+            <h3>5. 测试住户管理页面访问</h3>
+            <button class="btn btn-primary" onclick="testResidentsAccess()">访问住户管理页面</button>
+        </div>
+        
+        <div class="mt-3">
+            <h3>6. 清除localStorage</h3>
+            <button class="btn btn-danger" onclick="clearLocalStorage()">清除</button>
+        </div>
+    </div>
+    
+    <script>
+        function debugLocalStorage() {
+            const token = localStorage.getItem('token');
+            const userInfo = localStorage.getItem('userInfo');
+            
+            let html = '<table class="table table-bordered"><tr><th>Key</th><th>Value</th></tr>';
+            html += `<tr><td>token</td><td>${token ? token.substring(0, 20) + '...' : 'null'}</td></tr>`;
+            html += `<tr><td>userInfo</td><td>${userInfo ? userInfo.substring(0, 50) + '...' : 'null'}</td></tr>`;
+            html += '</table>';
+            
+            document.getElementById('localStorageDebug').innerHTML = html;
+        }
+        
+        function debugApiHelper() {
+            const isLoggedIn = ApiHelper.isLoggedIn();
+            const token = ApiHelper.getToken();
+            
+            document.getElementById('isLoggedInResult').textContent = isLoggedIn;
+            document.getElementById('getTokenResult').textContent = token ? token.substring(0, 20) + '...' : 'null';
+        }
+        
+        function simulateLogin() {
+            // 模拟登录成功后保存token和用户信息
+            const mockToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkbWluIiwicm9sZSI6MiwiaWF0IjoxNzY2OTIxNTI1LCJleHAiOjE3NjY5MjUxMjV9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+            const mockUser = { id: 1, username: 'admin', role: 2, phone: '13800138000' };
+            
+            localStorage.setItem('token', mockToken);
+            localStorage.setItem('userInfo', JSON.stringify(mockUser));
+            
+            document.getElementById('simulateLoginResult').innerHTML = '<div class="alert alert-success">已模拟登录成功，token已保存到localStorage</div>';
+            
+            // 刷新检查结果
+            debugLocalStorage();
+            debugApiHelper();
+        }
+        
+        function checkLoginStatus() {
+            const result = ApiHelper.checkLogin();
+            document.getElementById('checkLoginResult').textContent = result;
+        }
+        
+        function testResidentsAccess() {
+            window.location.href = '/SmartCommunityServicePlatform/admin/residents.html';
+        }
+        
+        function clearLocalStorage() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userInfo');
+            alert('localStorage已清除');
+            
+            // 刷新检查结果
+            debugLocalStorage();
+            debugApiHelper();
+        }
+        
+        // 页面加载时自动检查
+        $(document).ready(function() {
+            console.log('页面加载完成，开始调试');
+            debugLocalStorage();
+            debugApiHelper();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鏈嶅姟璇勪环</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .container {
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .star-rating {
+            font-size: 32px;
+            color: #ffc107;
+        }
+        .star-rating .star {
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .star-rating .star:hover {
+            color: #ff9800;
+        }
+        .rating-text {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #6c757d;
+        }
+        .form-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        .repair-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .repair-info-item {
+            margin-bottom: 10px;
+        }
+        .repair-info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        .submit-btn {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .submit-btn:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <!-- 瀵艰埅鏍?-->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">鏅烘収绀惧尯鏈嶅姟骞冲彴</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">棣栭〉</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair_form.html">鍦ㄧ嚎鎶ヤ慨</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="repair_list.html">鎶ヤ慨璁板綍</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="repair_evaluation.html">鏈嶅姟璇勪环</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile.html">涓汉涓績</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 涓诲唴瀹瑰尯 -->
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h4>鏈嶅姟璇勪环</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- 鎶ヤ慨淇℃伅 -->
+                        <div class="repair-info">
+                            <h5>鎶ヤ慨淇℃伅</h5>
+                            <div class="repair-info-item">
+                                <span class="repair-info-label">鎶ヤ慨缂栧彿锛?/span>
+                                <span id="repairId">鍔犺浇涓?..</span>
+                            </div>
+                            <div class="repair-info-item">
+                                <span class="repair-info-label">鎶ヤ慨绫诲瀷锛?/span>
+                                <span id="repairType">鍔犺浇涓?..</span>
+                            </div>
+                            <div class="repair-info-item">
+                                <span class="repair-info-label">鎶ヤ慨鏃堕棿锛?/span>
+                                <span id="repairTime">鍔犺浇涓?..</span>
+                            </div>
+                            <div class="repair-info-item">
+                                <span class="repair-info-label">缁翠慨浜哄憳锛?/span>
+                                <span id="repairman">鍔犺浇涓?..</span>
+                            </div>
+                            <div class="repair-info-item">
+                                <span class="repair-info-label">缁翠慨瀹屾垚鏃堕棿锛?/span>
+                                <span id="completionTime">鍔犺浇涓?..</span>
+                            </div>
+                        </div>
+
+                        <!-- 璇勪环鍐呭 -->
+                        <div class="mb-4">
+                            <h5>璇峰鏈鏈嶅姟杩涜璇勪环</h5>
+                            
+                            <!-- 鏄熺骇璇勫垎 -->
+                            <div class="mb-4 text-center">
+                                <div class="star-rating">
+                                    <i class="bi bi-star-fill star" data-rating="1"></i>
+                                    <i class="bi bi-star-fill star" data-rating="2"></i>
+                                    <i class="bi bi-star-fill star" data-rating="3"></i>
+                                    <i class="bi bi-star-fill star" data-rating="4"></i>
+                                    <i class="bi bi-star-fill star" data-rating="5"></i>
+                                </div>
+                                <div class="rating-text">璇烽€夋嫨鏄熺骇</div>
+                            </div>
+
+                            <!-- 璇勪环鍐呭 -->
+                            <div class="mb-4">
+                                <label for="evaluationContent" class="form-label">璇勪环鍐呭</label>
+                                <textarea class="form-control" id="evaluationContent" rows="4" placeholder="璇疯緭鍏ユ偍鐨勮瘎浠峰唴瀹?.."></textarea>
+                            </div>
+
+                            <!-- 鎻愪氦鎸夐挳 -->
+                            <div class="text-center">
+                                <button type="button" class="btn btn-primary btn-lg submit-btn" id="submitBtn">鎻愪氦璇勪环</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 椤佃剼 -->
+    <footer class="bg-light text-center text-lg-start mt-5">
+        <div class="container p-4">
+            <p class="mb-0">漏 2024 鏅烘収绀惧尯鏈嶅姟骞冲彴. 淇濈暀鎵€鏈夋潈鍒?</p>
+        </div>
+    </footer>
+
+    
+    <!-- WebSocket Helper -->
+    <script src="js/websocket-helper.js"></script>
+    <script>
+        // 妯℃嫙鐢ㄦ埛ID锛堝疄闄呭簲浠庣櫥褰曠姸鎬佽幏鍙栵級
+        var userId = 1;
+        // 妯℃嫙鎶ヤ慨ID锛堝疄闄呭簲浠嶶RL鍙傛暟鑾峰彇锛?        var repairId = 123;
+        // 褰撳墠閫夋嫨鐨勮瘎鍒?        var currentRating = 0;
+
+        // 椤甸潰鍔犺浇鏃跺垵濮嬪寲
+        window.onload = function() {
+            loadRepairInfo();
+            bindRatingEvents();
+            bindSubmitEvent();
+        };
+
+        // 鍔犺浇鎶ヤ慨淇℃伅
+        function loadRepairInfo() {
+            // 妯℃嫙鎶ヤ慨淇℃伅锛堝疄闄呭簲浠嶢PI鑾峰彇锛?            var repairInfo = {
+                id: repairId,
+                type: "姘寸數缁翠慨",
+                time: "2024-12-15 10:30:00",
+                repairman: "寮犲笀鍌?,
+                completionTime: "2024-12-15 14:20:00"
+            };
+            
+            // 鏇存柊椤甸潰淇℃伅
+            document.getElementById('repairId').textContent = repairInfo.id;
+            document.getElementById('repairType').textContent = repairInfo.type;
+            document.getElementById('repairTime').textContent = repairInfo.time;
+            document.getElementById('repairman').textContent = repairInfo.repairman;
+            document.getElementById('completionTime').textContent = repairInfo.completionTime;
+        }
+
+        // 缁戝畾鏄熺骇璇勫垎浜嬩欢
+        function bindRatingEvents() {
+            var stars = document.querySelectorAll('.star-rating .star');
+            var ratingText = document.querySelector('.rating-text');
+            
+            for (var i = 0; i < stars.length; i++) {
+                stars[i].addEventListener('click', function() {
+                    var rating = parseInt(this.getAttribute('data-rating'));
+                    currentRating = rating;
+                    updateRatingDisplay(rating, stars);
+                    updateRatingText(rating, ratingText);
+                });
+            }
+        }
+
+        // 鏇存柊鏄熺骇璇勫垎鏄剧ず
+        function updateRatingDisplay(rating, stars) {
+            for (var i = 0; i < stars.length; i++) {
+                if (i < rating) {
+                    stars[i].classList.remove('bi-star');
+                    stars[i].classList.add('bi-star-fill');
+                } else {
+                    stars[i].classList.remove('bi-star-fill');
+                    stars[i].classList.add('bi-star');
+                }
+            }
+        }
+
+        // 鏇存柊璇勫垎鏂囨湰
+        function updateRatingText(rating, ratingText) {
+            var text = '';
+            switch (rating) {
+                case 1:
+                    text = '闈炲父涓嶆弧鎰?;
+                    break;
+                case 2:
+                    text = '涓嶆弧鎰?;
+                    break;
+                case 3:
+                    text = '涓€鑸?;
+                    break;
+                case 4:
+                    text = '婊℃剰';
+                    break;
+                case 5:
+                    text = '闈炲父婊℃剰';
+                    break;
+                default:
+                    text = '璇烽€夋嫨鏄熺骇';
+            }
+            ratingText.textContent = text;
+        }
+
+        // 缁戝畾鎻愪氦鎸夐挳浜嬩欢
+        function bindSubmitEvent() {
+            document.getElementById('submitBtn').addEventListener('click', function() {
+                if (currentRating === 0) {
+                    alert('璇烽€夋嫨璇勫垎鏄熺骇');
+                    return;
+                }
+                
+                var content = document.getElementById('evaluationContent').value;
+                submitEvaluation(repairId, content, currentRating);
+            });
+        }
+
+        // 鎻愪氦璇勪环
+        function submitEvaluation(repairId, content, score) {
+            var token = localStorage.getItem('token');
+            
+            // 妯℃嫙鎻愪氦锛堝疄闄呭簲璋冪敤API锛?            setTimeout(function() {
+                alert('璇勪环鎻愪氦鎴愬姛锛?);
+                window.location.href = 'repair_list.html';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
+

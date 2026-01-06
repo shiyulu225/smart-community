@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册 - 智慧社区服务平台</title>
+    <!-- Bootstrap CSS -->
+    <link href="/SmartCommunityServicePlatform/css/bootstrap.min.css" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    <!-- 自定义样式 -->
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .register-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        .register-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .password-strength {
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .strength-weak {
+            color: #dc3545;
+        }
+        .strength-medium {
+            color: #ffc107;
+        }
+        .strength-strong {
+            color: #28a745;
+        }
+        .role-card {
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        .role-card:hover {
+            border-color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+        }
+        .role-card.selected {
+            border-color: #007bff;
+            background-color: #e7f3ff;
+        }
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .alert {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="register-container">
+            <h2 class="register-title">用户注册</h2>
+            
+            <!-- 提示信息 -->
+            <div id="alertMessage" class="alert alert-danger" role="alert"></div>
+            <div id="successMessage" class="alert alert-success" role="alert"></div>
+            
+            <!-- 角色选择 -->
+            <div class="mb-4">
+                <label class="form-label">选择角色</label>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card role-card text-center selected" data-role="1">
+                            <div class="card-body">
+                                <div class="role-icon">👨‍👩‍👧‍👦</div>
+                                <h5 class="card-title">居民</h5>
+                                <p class="card-text">社区居民</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card role-card text-center" data-role="2">
+                            <div class="card-body">
+                                <div class="role-icon">👮‍♂️</div>
+                                <h5 class="card-title">物业管理员</h5>
+                                <p class="card-text">物业服务管理</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card role-card text-center" data-role="3">
+                            <div class="card-body">
+                                <div class="role-icon">🔧</div>
+                                <h5 class="card-title">服务商</h5>
+                                <p class="card-text">社区服务提供商</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 注册表单 -->
+            <form id="registerForm">
+                <!-- 隐藏的角色字段 -->
+                <input type="hidden" id="role" name="role" value="1">
+                
+                <div class="mb-3">
+                    <label for="username" class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="username" name="username" placeholder="请输入用户名" required>
+                    <div id="usernameError" class="text-danger mt-1" style="font-size: 12px;"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="password" class="form-label">密码</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="请输入密码" required>
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">显示</button>
+                    </div>
+                    <div id="passwordError" class="text-danger mt-1" style="font-size: 12px;"></div>
+                    <div id="passwordStrength" class="password-strength"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="confirmPassword" class="form-label">确认密码</label>
+                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="请再次输入密码" required>
+                    <div id="confirmPasswordError" class="text-danger mt-1" style="font-size: 12px;"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="phone" class="form-label">手机号</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="请输入手机号" required>
+                    <div id="phoneError" class="text-danger mt-1" style="font-size: 12px;"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="name" class="form-label">姓名</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="请输入真实姓名" required>
+                    <div id="nameError" class="text-danger mt-1" style="font-size: 12px;"></div>
+                </div>
+                
+                <!-- 居民特有字段 -->
+                <div id="residentFields" class="resident-fields">
+                    <div class="mb-3">
+                        <label for="building" class="form-label">楼栋</label>
+                        <input type="text" class="form-control" id="building" name="building" placeholder="请输入楼栋号">
+                    </div>
+                    <div class="mb-3">
+                        <label for="unit" class="form-label">单元</label>
+                        <input type="text" class="form-control" id="unit" name="unit" placeholder="请输入单元号">
+                    </div>
+                    <div class="mb-3">
+                        <label for="room" class="form-label">房间号</label>
+                        <input type="text" class="form-control" id="room" name="room" placeholder="请输入房间号">
+                    </div>
+                </div>
+                
+                <!-- 物业管理员特有字段 -->
+                <div id="propertyFields" class="property-fields" style="display: none;">
+                    <div class="mb-3">
+                        <label for="department" class="form-label">部门</label>
+                        <input type="text" class="form-control" id="department" name="department" placeholder="请输入部门名称">
+                    </div>
+                    <div class="mb-3">
+                        <label for="position" class="form-label">职位</label>
+                        <input type="text" class="form-control" id="position" name="position" placeholder="请输入职位名称">
+                    </div>
+                </div>
+                
+                <!-- 服务商特有字段 -->
+                <div id="serviceFields" class="service-fields" style="display: none;">
+                    <div class="mb-3">
+                        <label for="companyName" class="form-label">公司名称</label>
+                        <input type="text" class="form-control" id="companyName" name="companyName" placeholder="请输入公司名称">
+                    </div>
+                    <div class="mb-3">
+                        <label for="serviceType" class="form-label">服务类型</label>
+                        <select class="form-select" id="serviceType" name="serviceType">
+                            <option value="">请选择服务类型</option>
+                            <option value="1">维修服务</option>
+                            <option value="2">家政服务</option>
+                            <option value="3">绿化服务</option>
+                            <option value="4">安保服务</option>
+                            <option value="5">其他服务</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="agreement" name="agreement" required>
+                    <label class="form-check-label" for="agreement">我已阅读并同意<a href="#">《用户服务协议》</a>和<a href="#">《隐私政策》</a></label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">注册</button>
+            </form>
+            
+            <div class="login-link">
+                <p>已有账号？<a href="login.html">立即登录</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ES5语法：使用var代替let/const
+        var togglePassword = document.getElementById('togglePassword');
+        var password = document.getElementById('password');
+        
+        togglePassword.addEventListener('click', function() {
+            // 切换密码可见性
+            var type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            
+            // 更新按钮文本
+            this.textContent = type === 'password' ? '显示' : '隐藏';
+        });
+        
+        // 角色选择
+        var roleCards = document.querySelectorAll('.role-card');
+        var roleInput = document.getElementById('role');
+        
+        for (var i = 0; i < roleCards.length; i++) {
+            roleCards[i].addEventListener('click', function() {
+                // 移除所有选中状态
+                for (var j = 0; j < roleCards.length; j++) {
+                    roleCards[j].classList.remove('selected');
+                }
+                
+                // 添加当前选中状态
+                this.classList.add('selected');
+                
+                // 更新隐藏字段
+                roleInput.value = this.getAttribute('data-role');
+                
+                // 显示对应角色的特有字段
+                showRoleFields(roleInput.value);
+            });
+        }
+        
+        // 显示角色特有字段
+        function showRoleFields(role) {
+            // 隐藏所有角色特有字段
+            document.getElementById('residentFields').style.display = 'none';
+            document.getElementById('propertyFields').style.display = 'none';
+            document.getElementById('serviceFields').style.display = 'none';
+            
+            // 显示对应角色的字段
+            if (role === '1') {
+                document.getElementById('residentFields').style.display = 'block';
+            } else if (role === '2') {
+                document.getElementById('propertyFields').style.display = 'block';
+            } else if (role === '3') {
+                document.getElementById('serviceFields').style.display = 'block';
+            }
+        }
+        
+        // 密码强度检测
+        password.addEventListener('input', function() {
+            var passwordValue = this.value;
+            var strength = checkPasswordStrength(passwordValue);
+            var strengthElement = document.getElementById('passwordStrength');
+            
+            if (passwordValue.length === 0) {
+                strengthElement.textContent = '';
+                strengthElement.className = 'password-strength';
+                return;
+            }
+            
+            if (strength === 'weak') {
+                strengthElement.textContent = '密码强度：弱';
+                strengthElement.className = 'password-strength strength-weak';
+            } else if (strength === 'medium') {
+                strengthElement.textContent = '密码强度：中';
+                strengthElement.className = 'password-strength strength-medium';
+            } else if (strength === 'strong') {
+                strengthElement.textContent = '密码强度：强';
+                strengthElement.className = 'password-strength strength-strong';
+            }
+        });
+        
+        function checkPasswordStrength(password) {
+            var strength = 'weak';
+            
+            // 长度检查
+            if (password.length >= 8) {
+                strength = 'medium';
+            }
+            
+            // 包含数字和字母
+            if (password.length >= 8 && /[a-zA-Z]/.test(password) && /[0-9]/.test(password)) {
+                strength = 'medium';
+            }
+            
+            // 包含特殊字符
+            if (password.length >= 10 && /[a-zA-Z]/.test(password) && /[0-9]/.test(password) && /[^a-zA-Z0-9]/.test(password)) {
+                strength = 'strong';
+            }
+            
+            return strength;
+        }
+        
+        // 表单验证
+        document.getElementById('registerForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // 清除之前的错误信息
+            clearErrors();
+            
+            // 获取表单数据
+            var formData = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                confirmPassword: document.getElementById('confirmPassword').value,
+                phone: document.getElementById('phone').value,
+                name: document.getElementById('name').value,
+                role: document.getElementById('role').value,
+                building: document.getElementById('building').value || null,
+                unit: document.getElementById('unit').value || null,
+                room: document.getElementById('room').value || null,
+                department: document.getElementById('department').value || null,
+                position: document.getElementById('position').value || null,
+                companyName: document.getElementById('companyName').value || null,
+                serviceType: document.getElementById('serviceType').value || null
+            };
+            
+            // 验证表单
+            if (validateForm(formData)) {
+                // 提交表单
+                submitForm(formData);
+            }
+        });
+        
+        function validateForm(formData) {
+            var isValid = true;
+            
+            // 用户名验证
+            if (formData.username.length < 3 || formData.username.length > 20) {
+                document.getElementById('usernameError').textContent = '用户名长度必须在3-20个字符之间';
+                isValid = false;
+            }
+            
+            // 密码验证
+            if (formData.password.length < 8) {
+                document.getElementById('passwordError').textContent = '密码长度不能少于8个字符';
+                isValid = false;
+            }
+            
+            // 确认密码验证
+            if (formData.password !== formData.confirmPassword) {
+                document.getElementById('confirmPasswordError').textContent = '两次输入的密码不一致';
+                isValid = false;
+            }
+            
+            // 手机号验证
+            var phoneRegex = /^1[3-9]\d{9}$/;
+            if (!phoneRegex.test(formData.phone)) {
+                document.getElementById('phoneError').textContent = '请输入正确的手机号格式';
+                isValid = false;
+            }
+            
+            // 姓名验证
+            if (formData.name.length < 2) {
+                document.getElementById('nameError').textContent = '请输入正确的姓名';
+                isValid = false;
+            }
+            
+            // 居民字段验证
+            if (formData.role === '1') {
+                if (!formData.building || !formData.unit || !formData.room) {
+                    showAlert('居民用户请填写完整的楼栋、单元和房间信息');
+                    isValid = false;
+                }
+            }
+            
+            // 物业管理员字段验证
+            if (formData.role === '2') {
+                if (!formData.department || !formData.position) {
+                    showAlert('物业管理员请填写完整的部门和职位信息');
+                    isValid = false;
+                }
+            }
+            
+            // 服务商字段验证
+            if (formData.role === '3') {
+                if (!formData.companyName || !formData.serviceType) {
+                    showAlert('服务商请填写完整的公司名称和服务类型');
+                    isValid = false;
+                }
+            }
+            
+            return isValid;
+        }
+        
+        function clearErrors() {
+            // 清除所有错误信息
+            document.getElementById('usernameError').textContent = '';
+            document.getElementById('passwordError').textContent = '';
+            document.getElementById('confirmPasswordError').textContent = '';
+            document.getElementById('phoneError').textContent = '';
+            document.getElementById('nameError').textContent = '';
+            document.getElementById('alertMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+        
+        function showAlert(message) {
+            var alertElement = document.getElementById('alertMessage');
+            alertElement.textContent = message;
+            alertElement.style.display = 'block';
+        }
+        
+        function showSuccess(message) {
+            var successElement = document.getElementById('successMessage');
+            successElement.textContent = message;
+            successElement.style.display = 'block';
+        }
+        
+        // 提交表单
+        function submitForm(formData) {
+            // 将role字段转换为数字类型
+            formData.role = Number(formData.role);
+            // 调试日志：打印表单数据
+            console.log('表单提交数据:', formData);
+            // 模拟AJAX请求
+            $.ajax({
+                url: 'http://localhost:8083/SmartCommunityServicePlatform/api/users/register',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    console.log('Registration response:', response);
+                    // 后端返回的JSON结构为：{code:200, message:"操作成功", data:{...}}
+                    if (response && response.code === 200) {
+                        showSuccess('注册成功！正在跳转到登录页面...');
+                        // 3秒后跳转到登录页面
+                        setTimeout(function() {
+                            window.location.href = 'login.html';
+                        }, 3000);
+                    } else {
+                        showAlert(response.message || '注册失败，请稍后重试');
+                    }
+            },
+            error: function(xhr, status, error) {
+                console.error('注册失败:', error);
+                console.error('响应状态:', xhr.status);
+                console.error('响应文本:', xhr.responseText);
+                
+                // 尝试解析后端返回的JSON错误信息
+                try {
+                    var errorResponse = JSON.parse(xhr.responseText);
+                    if (errorResponse && errorResponse.message) {
+                        showAlert('注册失败：' + errorResponse.message);
+                        return;
+                    }
+                } catch (e) {
+                    console.error('解析错误响应失败:', e);
+                }
+                
+                // 如果无法解析，显示通用错误信息
+                showAlert('注册失败，请检查网络连接或稍后重试');
+            }
+            });
+        }
+        
+        // 用户名唯一性检查
+        document.getElementById('username').addEventListener('blur', function() {
+            var username = this.value;
+            var usernameError = document.getElementById('usernameError');
+            usernameError.textContent = '';
+            if (username.length >= 3) {
+                // 模拟检查用户名是否已存在
+                $.ajax({
+                    url: 'http://localhost:8083/SmartCommunityServicePlatform/api/users/checkUsername',
+                    type: 'GET',
+                    data: { username: username },
+                    success: function(response) {
+                        console.log('Username check response:', response);
+                        // 后端返回的JSON结构为：response.data.available
+                        if (response && response.data) {
+                            if (!response.data.available) {
+                                usernameError.textContent = '用户名已存在，请选择其他用户名';
+                            }
+                        } else {
+                            console.error('Invalid response structure:', response);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('检查用户名失败:', error, xhr.responseText);
+                    }
+                });
+            }
+        });
+        
+        // 手机号唯一性检查
+        document.getElementById('phone').addEventListener('blur', function() {
+            var phone = this.value;
+            var phoneError = document.getElementById('phoneError');
+            phoneError.textContent = '';
+            
+            // 只有当手机号不为空时，才发送AJAX请求到checkPhone接口
+            if (phone && phone.trim() !== '') {
+                $.ajax({
+                    url: 'http://localhost:8083/SmartCommunityServicePlatform/api/users/checkPhone',
+                    type: 'GET',
+                    data: { phone: phone },
+                    success: function(response) {
+                        console.log('Phone check response:', response);
+                        // 后端返回的JSON结构为：response.data.available
+                        if (response && response.data) {
+                            if (!response.data.available) {
+                                phoneError.textContent = '手机号已被注册，请使用其他手机号';
+                            }
+                        } else {
+                            console.error('Invalid response structure:', response);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('检查手机号失败:', error, xhr.responseText);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

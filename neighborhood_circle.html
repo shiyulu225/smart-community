@@ -1,0 +1,447 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>閭婚噷鍦?/title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/SmartCommunityServicePlatform/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="/SmartCommunityServicePlatform/js/jquery.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .moment-card {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .moment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        .moment-content {
+            margin-top: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .moment-images {
+            margin-top: 10px;
+        }
+        .moment-image {
+            max-width: 100%;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .moment-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .action-btn:hover {
+            background-color: #f0f0f0;
+        }
+        .action-btn.active {
+            color: #dc3545;
+        }
+        .comments-section {
+            margin-top: 15px;
+        }
+        .comment-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .comment-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+        .comment-content {
+            margin-left: 10px;
+            font-size: 14px;
+        }
+        .comment-input {
+            margin-top: 15px;
+        }
+        .new-moment-form {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .load-more {
+            text-align: center;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">閭婚噷鍦?/h1>
+        
+        <!-- 鍙戝竷鏂板姩鎬?-->
+        <div class="new-moment-form">
+            <div class="mb-3">
+                <textarea id="moment-content" class="form-control" rows="3" placeholder="鍒嗕韩浣犵殑鐢熸椿..."></textarea>
+            </div>
+            <div class="mb-3">
+                <input type="file" id="moment-images" class="form-control" multiple accept="image/*">
+            </div>
+            <button id="publish-btn" class="btn btn-primary">鍙戝竷</button>
+        </div>
+        
+        <!-- 鍔ㄦ€佸垪琛?-->
+        <div id="moments-list">
+            <!-- 鍔ㄦ€佸皢閫氳繃JavaScript鍔ㄦ€佸姞杞?-->
+        </div>
+        
+        <!-- 鍔犺浇鏇村鎸夐挳 -->
+        <div class="load-more">
+            <button id="load-more-btn" class="btn btn-secondary">鍔犺浇鏇村</button>
+        </div>
+    </div>
+    
+    <script>
+        // 椤甸潰鍔犺浇瀹屾垚鍚庡垵濮嬪寲
+        $(document).ready(function() {
+            // 鍔犺浇鍔ㄦ€佸垪琛?            loadMoments();
+            
+            // 鍙戝竷鍔ㄦ€佹寜閽簨浠?            $('#publish-btn').click(function() {
+                publishMoment();
+            });
+            
+            // 鍔犺浇鏇村鎸夐挳浜嬩欢
+            $('#load-more-btn').click(function() {
+                loadMoreMoments();
+            });
+        });
+        
+        // 褰撳墠椤电爜
+        var currentPage = 1;
+        // 鏄惁杩樻湁鏇村鏁版嵁
+        var hasMore = true;
+        
+        // 鍔犺浇鍔ㄦ€佸垪琛?        function loadMoments() {
+            $.ajax({
+                url: 'api/moments',
+                type: 'GET',
+                data: {
+                    pageNum: 1,
+                    pageSize: 10
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        $('#moments-list').empty();
+                        renderMoments(response.data.list);
+                        currentPage = 1;
+                        hasMore = response.data.list.length > 0;
+                    } else {
+                        alert('鑾峰彇鍔ㄦ€佸垪琛ㄥけ璐? ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鑾峰彇鍔ㄦ€佸垪琛ㄥけ璐? ' + error);
+                }
+            });
+        }
+        
+        // 鍔犺浇鏇村鍔ㄦ€?        function loadMoreMoments() {
+            if (!hasMore) {
+                alert('娌℃湁鏇村鏁版嵁浜?);
+                return;
+            }
+            
+            $.ajax({
+                url: 'api/moments',
+                type: 'GET',
+                data: {
+                    pageNum: currentPage + 1,
+                    pageSize: 10
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        if (response.data.list.length > 0) {
+                            renderMoments(response.data.list);
+                            currentPage++;
+                        } else {
+                            hasMore = false;
+                            alert('娌℃湁鏇村鏁版嵁浜?);
+                        }
+                    } else {
+                        alert('鍔犺浇鏇村鍔ㄦ€佸け璐? ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍔犺浇鏇村鍔ㄦ€佸け璐? ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋鍔ㄦ€佸垪琛?        function renderMoments(moments) {
+            moments.forEach(function(moment) {
+                var momentHtml = '<div class="card moment-card" data-moment-id="' + moment.id + '">' +
+                    '<div class="card-body">' +
+                    '<div class="d-flex align-items-center">' +
+                    '<img src="https://via.placeholder.com/40" alt="鐢ㄦ埛澶村儚" class="moment-avatar">' +
+                    '<div class="ml-2">' +
+                    '<h5 class="card-title mb-0">鐢ㄦ埛' + moment.userId + '</h5>' +
+                    '<p class="card-text text-muted small">' + formatDate(moment.createTime) + '</p>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="moment-content">' + moment.content + '</div>' +
+                    
+                    <!-- 鍔ㄦ€佸浘鐗?-->
+                    '<div class="moment-images row">';
+                    
+                if (moment.images) {
+                    var images = JSON.parse(moment.images);
+                    for (var i = 0; i < images.length; i++) {
+                        var image = images[i];
+                        momentHtml += '<div class="col-md-4"><img src="' + image + '" alt="鍔ㄦ€佸浘鐗? class="moment-image"></div>';
+                    }
+                }
+                
+                momentHtml += '</div>' +
+                
+                <!-- 鍔ㄦ€佹搷浣?-->
+                '<div class="moment-actions">' +
+                '<button class="action-btn like-btn ' + (moment.isLiked ? 'active' : '') + '" data-moment-id="' + moment.id + '">' +
+                '<span class="like-icon">鉂?/span> <span class="like-count">' + (moment.likeCount || 0) + '</span>' +
+                '</button>' +
+                '<button class="action-btn comment-btn" data-moment-id="' + moment.id + '">' +
+                '<span class="comment-icon">馃挰</span> <span class="comment-count">' + (moment.commentCount || 0) + '</span>' +
+                '</button>' +
+                '</div>' +
+                
+                <!-- 璇勮鍒楄〃 -->
+                '<div class="comments-section" id="comments-' + moment.id + '">' +
+                <!-- 璇勮灏嗛€氳繃JavaScript鍔ㄦ€佸姞杞?-->
+                '</div>' +
+                
+                <!-- 璇勮杈撳叆妗?-->
+                '<div class="comment-input">' +
+                '<div class="input-group">' +
+                '<input type="text" class="form-control comment-content-input" placeholder="鍐欎笅浣犵殑璇勮..." data-moment-id="' + moment.id + '">' +
+                '<button class="btn btn-primary send-comment-btn" data-moment-id="' + moment.id + '">鍙戦€?/button>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+                
+                $('#moments-list').append(momentHtml);
+            });
+            
+            // 缁戝畾鐐硅禐鎸夐挳浜嬩欢
+            bindLikeEvents();
+            
+            // 缁戝畾璇勮鎸夐挳浜嬩欢
+            bindCommentEvents();
+            
+            // 缁戝畾鍙戦€佽瘎璁烘寜閽簨浠?            bindSendCommentEvents();
+        }
+        
+        // 鍙戝竷鍔ㄦ€?        function publishMoment() {
+            var content = $('#moment-content').val();
+            
+            if (!content.trim()) {
+                alert('璇疯緭鍏ュ姩鎬佸唴瀹?);
+                return;
+            }
+            
+            $.ajax({
+                url: 'api/moments',
+                type: 'POST',
+                data: JSON.stringify({ content: content }),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        alert('鍙戝竷鎴愬姛');
+                        $('#moment-content').val('');
+                        $('#moment-images').val('');
+                        // 閲嶆柊鍔犺浇鍔ㄦ€佸垪琛?                        loadMoments();
+                    } else {
+                        alert('鍙戝竷澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍙戝竷澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 缁戝畾鐐硅禐鎸夐挳浜嬩欢
+        function bindLikeEvents() {
+            $('.like-btn').click(function() {
+                var momentId = $(this).data('moment-id');
+                var $this = $(this);
+                
+                $.ajax({
+                    url: 'api/moments/like',
+                    type: 'POST',
+                    data: JSON.stringify({ momentId: momentId }),
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 200) {
+                            var isLiked = response.data.isLiked;
+                            var likeCount = response.data.likeCount;
+                            
+                            // 鏇存柊鎸夐挳鐘舵€?                            if (isLiked) {
+                                $this.addClass('active');
+                            } else {
+                                $this.removeClass('active');
+                            }
+                            
+                            // 鏇存柊鐐硅禐鏁?                            $this.find('.like-count').text(likeCount);
+                        } else {
+                            alert('鐐硅禐鎿嶄綔澶辫触: ' + response.message);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('鐐硅禐鎿嶄綔澶辫触: ' + error);
+                    }
+                });
+            });
+        }
+        
+        // 缁戝畾璇勮鎸夐挳浜嬩欢
+        function bindCommentEvents() {
+            $('.comment-btn').click(function() {
+                var momentId = $(this).data('moment-id');
+                var $commentsSection = $('#comments-' + momentId);
+                
+                // 濡傛灉璇勮鍒楄〃涓虹┖锛屽垯鍔犺浇璇勮
+                if ($commentsSection.html().trim() === '') {
+                    loadComments(momentId);
+                } else {
+                    // 鍚﹀垯鍒囨崲鏄剧ず/闅愯棌
+                    $commentsSection.toggle();
+                }
+            });
+        }
+        
+        // 缁戝畾鍙戦€佽瘎璁烘寜閽簨浠?        function bindSendCommentEvents() {
+            $('.send-comment-btn').click(function() {
+                var momentId = $(this).data('moment-id');
+                var content = $('.comment-content-input[data-moment-id="' + momentId + '"]').val();
+                
+                if (!content.trim()) {
+                    alert('璇疯緭鍏ヨ瘎璁哄唴瀹?);
+                    return;
+                }
+                
+                addComment(momentId, content);
+            });
+            
+            // 鍥炶溅鍙戦€佽瘎璁?            $('.comment-content-input').keypress(function(e) {
+                if (e.which === 13) {
+                    var momentId = $(this).data('moment-id');
+                    var content = $(this).val();
+                    
+                    if (content.trim()) {
+                        addComment(momentId, content);
+                    }
+                }
+            });
+        }
+        
+        // 鍔犺浇璇勮鍒楄〃
+        function loadComments(momentId) {
+            $.ajax({
+                url: 'api/moments/' + momentId + '/comments',
+                type: 'GET',
+                data: {
+                    pageNum: 1,
+                    pageSize: 10
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        renderComments(momentId, response.data.list);
+                    } else {
+                        alert('鍔犺浇璇勮澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('鍔犺浇璇勮澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 娓叉煋璇勮鍒楄〃
+        function renderComments(momentId, comments) {
+            var $commentsSection = $('#comments-' + momentId);
+            $commentsSection.empty();
+            
+            comments.forEach(function(comment) {
+                var commentHtml = '<div class="comment-item">' +
+                    '<div class="d-flex align-items-start">' +
+                    '<img src="https://via.placeholder.com/30" alt="鐢ㄦ埛澶村儚" class="comment-avatar">' +
+                    '<div class="comment-content">' +
+                    '<strong>鐢ㄦ埛' + comment.userId + '</strong> ' + comment.content +
+                    '<p class="text-muted small">' + formatDate(comment.createTime) + '</p>' +
+                    '</div></div></div>';
+                
+                $commentsSection.append(commentHtml);
+            });
+        }
+        
+        // 娣诲姞璇勮
+        function addComment(momentId, content) {
+            $.ajax({
+                url: 'api/moments/comment',
+                type: 'POST',
+                data: JSON.stringify({
+                    momentId: momentId,
+                    content: content
+                }),
+                contentType: 'application/json',
+                dataType: 'json',
+                success: function(response) {
+                    if (response.code === 200) {
+                        // 娓呯┖璇勮杈撳叆妗?                        $('.comment-content-input[data-moment-id="' + momentId + '"]').val('');
+                        
+                        // 鏇存柊璇勮鏁?                        $('.comment-btn[data-moment-id="' + momentId + '"] .comment-count').text(response.data.commentCount);
+                        
+                        // 閲嶆柊鍔犺浇璇勮鍒楄〃
+                        loadComments(momentId);
+                    } else {
+                        alert('娣诲姞璇勮澶辫触: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('娣诲姞璇勮澶辫触: ' + error);
+                }
+            });
+        }
+        
+        // 鏍煎紡鍖栨棩鏈?        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>
+
+
