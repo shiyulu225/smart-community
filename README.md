@@ -267,8 +267,8 @@ Closes #123
 
 ## 📞 联系方式
 
-- **项目维护者**：[您的名字]
-- **邮箱**：[your.email@example.com]
+- **项目维护者**：石雨露，颜榕，倪君怡
+- **邮箱**：1926596027@qq.com
 - **问题反馈**：[GitHub Issues](https://github.com/your-username/SmartCommunityServicePlatform/issues)
 
 ## 🔄 更新日志

@@ -541,9 +541,9 @@ git show <commit-hash>
 
 ## 联系方式
 
-- **项目负责人**：[您的名字]
-- **邮箱**：[your.email@example.com]
-- **GitHub**：[https://github.com/your-username]
+- **项目负责人**：石雨露，颜榕，倪君怡
+- **邮箱**：1926596027@qq.com
+- **GitHub**：[https://github.com/your-username/SmartCommunityServicePlatform]
 
 ---
 
